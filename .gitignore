@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
+backend/datasets/*
+backend/artifacts/*
+backend/experiments/*
+!backend/datasets/.gitkeep
+!backend/artifacts/.gitkeep
+!backend/experiments/.gitkeep
+.env
