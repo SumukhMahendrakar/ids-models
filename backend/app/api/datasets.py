@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db, get_settings
 from app.core.config import Settings
 from app.core.database import Dataset
+from app.data.dataset_mapping import detect_family
 from app.data.ingestion import IngestionError, save_stream
 from app.data.validation import DatasetValidationError, preview_csv, profile_csv
 
@@ -26,6 +27,9 @@ def _summary(d: Dataset) -> dict:
         "original_filename": d.original_filename, "sha256": d.sha256, "size_bytes": d.size_bytes,
         "n_rows": d.n_rows, "n_cols": d.n_cols, "label_column": d.label_column,
         "binary_column": p.get("binary_column"), "status": d.status,
+        "family": (p.get("family_override") or detect_family([c["name"] for c in p.get("columns", [])]).family),
+        "preprocessing": ({"config_hash": p["preprocessing"]["config_hash"], "ran_at": p["preprocessing"]["ran_at"]}
+                          if p.get("preprocessing") else None),
         "duplicates": p.get("duplicates", 0), "missing_total": p.get("missing_total", 0),
         "inf_total": p.get("inf_total", 0), "n_classes": len(p.get("class_distribution", {})),
         "created_at": d.created_at.isoformat(),

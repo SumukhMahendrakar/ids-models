@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import datasets, experiments
+from app.api import datasets, experiments, preprocessing
 from app.core.config import Settings
 from app.core.database import make_session_factory
 from app.core.logging import setup_logging
@@ -40,7 +40,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(_: Request, exc: RequestValidationError):
-        return JSONResponse(status_code=422, content={"detail": "Invalid request", "errors": exc.errors()})
+        errors = [{"loc": [str(x) for x in e.get("loc", [])], "msg": str(e.get("msg", "")), "type": e.get("type", "")}
+                  for e in exc.errors()]  # strip ctx/input: may hold non-JSON objects (e.g. the raised ValueError)
+        return JSONResponse(status_code=422, content={"detail": "Invalid request", "errors": errors})
 
     @app.exception_handler(Exception)
     async def unhandled(_: Request, exc: Exception):
@@ -51,6 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         return {"status": "ok", "version": app.version, "database": settings.db_url.split("://")[0]}
 
+    app.include_router(preprocessing.router)  # before datasets: '/compatibility' must win over '/{dataset_id}'
     app.include_router(datasets.router)
     app.include_router(experiments.router)
     return app

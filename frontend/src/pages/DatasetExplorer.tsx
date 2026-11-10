@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api, fmtBytes, fmtInt, fmtNum, type DatasetDetail, type DatasetSummary, type Preview } from "../api";
+import LabelMapping from "../components/LabelMapping";
+import FeatureAnalysis from "../components/FeatureAnalysis";
+import PreprocessPanel from "../components/PreprocessPanel";
+import Compatibility from "../components/Compatibility";
+
+const TABS = [["profile", "Profile"], ["labels", "Labels and mapping"], ["analysis", "Feature analysis"], ["preprocess", "Preprocessing"], ["compat", "Cross-dataset"]] as const;
+type Tab = (typeof TABS)[number][0];
 
 function Upload({ onDone }: { onDone: (d: DatasetSummary) => void }) {
   const [busy, setBusy] = useState(false);
@@ -36,11 +43,14 @@ function Upload({ onDone }: { onDone: (d: DatasetSummary) => void }) {
   );
 }
 
-function Detail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
+function Detail({ id, all, onDeleted, onChanged }: { id: number; all: DatasetSummary[]; onDeleted: () => void; onChanged: () => void }) {
+  const [tab, setTab] = useState<Tab>("profile");
   const [d, setD] = useState<DatasetDetail | null>(null);
   const [pv, setPv] = useState<Preview | null>(null);
   const [log, setLog] = useState(true);
   const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { setTab("profile"); }, [id]);
+  const reload = () => api.dataset(id).then(setD).catch((e) => setErr(e.message));
   useEffect(() => { setD(null); setPv(null); setErr(null); api.dataset(id).then(setD).catch((e) => setErr(e.message)); api.preview(id).then(setPv).catch(() => setPv(null)); }, [id]);
   if (err) return <p role="alert" className="text-danger">{err}</p>;
   if (!d) return <p className="text-muted">Loading…</p>;
@@ -66,8 +76,16 @@ function Detail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
         <button onClick={() => confirm(`Delete ${d.name} v${d.version}? The stored file is removed too.`) && api.remove(d.id).then(onDeleted)} className="text-sm text-danger underline">Delete</button>
       </header>
 
-      <p className="text-sm border-l-4 border-signal pl-3">Preprocessing status: <b>profiled only</b>. Cleaning, scaling, feature selection and label standardisation are implemented in Phase 2. Original labels are kept exactly as uploaded.</p>
+      <p className="text-sm border-l-4 border-signal pl-3">Family: <b>{d.family}</b>. Preprocessing status: <b>{d.preprocessing ? `run on ${new Date(d.preprocessing.ran_at).toLocaleString()} (config ${d.preprocessing.config_hash})` : "not run yet"}</b>. Original labels are kept exactly as uploaded.</p>
 
+      <div role="tablist" className="flex flex-wrap gap-x-6 border-b border-rule">
+        {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`py-2 text-sm border-b-2 -mb-px ${tab === k ? "border-signal font-semibold" : "border-transparent text-muted"}`}>{label}</button>)}
+      </div>
+      {tab === "labels" && <LabelMapping id={id} onFamilyChanged={() => { reload(); onChanged(); }} />}
+      {tab === "analysis" && <FeatureAnalysis id={id} />}
+      {tab === "preprocess" && <PreprocessPanel id={id} family={d.family} onRan={() => { reload(); onChanged(); }} />}
+      {tab === "compat" && <Compatibility id={id} all={all} />}
+      {tab === "profile" && (<>
       {p.warnings.length > 0 && (
         <ul className="border-l-4 border-alert pl-3 space-y-1 text-sm">{p.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
       )}
@@ -122,6 +140,7 @@ function Detail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
           </table></div>
         </section>
       )}
+      </>)}
     </div>
   );
 }
@@ -153,7 +172,7 @@ export default function DatasetExplorer() {
             )}
           </div>
         </div>
-        <div className="min-w-0">{sel !== null ? <Detail id={sel} onDeleted={() => load()} /> : <p className="text-muted">Upload a dataset to see its profile.</p>}</div>
+        <div className="min-w-0">{sel !== null ? <Detail id={sel} all={list ?? []} onDeleted={() => load()} onChanged={() => load(sel)} /> : <p className="text-muted">Upload a dataset to see its profile.</p>}</div>
       </div>
     </div>
   );

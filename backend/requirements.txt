@@ -6,3 +6,6 @@ numpy>=1.26
 python-multipart>=0.0.9
 pytest>=8.0
 httpx>=0.27
+scikit-learn>=1.4
+imbalanced-learn>=0.12
+joblib>=1.3

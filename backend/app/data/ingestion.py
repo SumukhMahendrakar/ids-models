@@ -54,3 +54,32 @@ def save_stream(stream: BinaryIO, filename: str, dest_dir: Path, max_bytes: int)
     else:
         shutil.move(str(tmp_path), final)
     return final, digest, size
+
+
+def load_frame(path: Path, n_total: int, max_rows: int | None = None, seed: int = 42,
+               keep_labels: set[str] | None = None, label_col: str | None = None,
+               downcast: bool = True, chunk_rows: int = 200_000):
+    """Load a stored dataset, optionally as an approximate class-aware sample.
+
+    With `max_rows`, each chunk is randomly sampled at max_rows/n_total, EXCEPT rows whose raw label is in
+    `keep_labels` (rare classes), which are always kept so a small sample does not erase minority attacks.
+    The sample therefore does NOT preserve the population class prior; callers record that in reports.
+    """
+    import numpy as np
+    import pandas as pd
+
+    frac = 1.0 if not max_rows or max_rows >= n_total else max_rows / n_total
+    parts = []
+    for i, chunk in enumerate(pd.read_csv(path, chunksize=chunk_rows, low_memory=False, encoding_errors="replace")):
+        chunk.columns = [str(c).strip() for c in chunk.columns]
+        if frac < 1.0:
+            take = chunk.sample(frac=frac, random_state=seed + i)
+            if keep_labels and label_col and label_col in chunk:
+                rare = chunk[chunk[label_col].astype("string").str.strip().isin(keep_labels)]
+                take = pd.concat([take, rare[~rare.index.isin(take.index)]]).sort_index()
+            chunk = take
+        if downcast:
+            for c in chunk.select_dtypes(include="float64").columns:
+                chunk[c] = chunk[c].astype(np.float32)
+        parts.append(chunk)
+    return pd.concat(parts, ignore_index=True)
