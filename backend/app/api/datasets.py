@@ -103,9 +103,15 @@ def dataset_preview(dataset_id: int, rows: int = 20, db: Session = Depends(get_d
 
 
 @router.delete("/{dataset_id}", status_code=204)
-def delete_dataset(dataset_id: int, db: Session = Depends(get_db)):
+def delete_dataset(dataset_id: int, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    """Remove the dataset, its file and every cache derived from it (Parquet copy, prepared matrices, fitted pipelines,
+    analysis). These can be GBs for a ~2M-row dataset. Experiment records and trained models are kept as results."""
+    import shutil
     d = _get(db, dataset_id)
     path = Path(d.stored_path)
     db.delete(d)
     db.commit()
     path.unlink(missing_ok=True)
+    for sub in ("cache", "prepared", "preprocessing", "analysis"):
+        for p in (settings.artifacts_dir / sub).glob(f"ds{d.id}_*"):
+            shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)

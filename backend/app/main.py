@@ -3,16 +3,19 @@ from __future__ import annotations
 
 import logging
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import datasets, experiments, preprocessing
+from app.api import datasets, experiments, models, preprocessing
 from app.core.config import Settings
 from app.core.database import make_session_factory
 from app.core.logging import setup_logging
+from app.experiments.experiment_manager import mark_interrupted
+from app.services.job_runner import JobRunner
 
 log = logging.getLogger("app")
 
@@ -20,13 +23,23 @@ log = logging.getLogger("app")
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     setup_logging(settings.log_level)
+    @asynccontextmanager
+    async def lifespan(a: FastAPI):
+        yield
+        a.state.runner.shutdown()
+
     app = FastAPI(
+        lifespan=lifespan,
         title="IDS Research Platform API",
         version="0.1.0",
         description="Evaluating traditional and deep-learning intrusion detection: FPR and unseen-attack generalisation.",
     )
     app.state.settings = settings
     app.state.session_factory = make_session_factory(settings)
+    n = mark_interrupted(app.state.session_factory)
+    if n:
+        log.warning("marked leftover experiments as interrupted", extra={"ctx": {"count": n}})
+    app.state.runner = JobRunner(app.state.session_factory, settings)
 
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"], allow_headers=["*"])
 
@@ -56,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(preprocessing.router)  # before datasets: '/compatibility' must win over '/{dataset_id}'
     app.include_router(datasets.router)
     app.include_router(experiments.router)
+    app.include_router(models.router)
     return app
 
 

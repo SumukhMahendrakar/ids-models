@@ -139,12 +139,13 @@ def standardize_generic(df: pd.DataFrame, label_col: str) -> LabelResult:
 
 
 def attach_labels(df: pd.DataFrame, adapter: DatasetAdapter, label_col: str, binary_col: str | None,
-                  on_unmapped: str = "error") -> tuple[pd.DataFrame, dict[str, int]]:
-    """Add RAW/CAT/BIN columns. Original columns are untouched. Returns (frame, dropped_unmapped_counts)."""
+                  on_unmapped: str = "error", copy: bool = True) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Add RAW/CAT/BIN columns. Original columns are untouched. Returns (frame, dropped_unmapped_counts).
+    copy=False adds the columns to `df` itself (avoids duplicating a multi-GB frame; caller must own `df`)."""
     res = standardize_generic(df, label_col) if adapter.family == "generic" else adapter.standardize(df, label_col, binary_col)
     if res.unmapped and on_unmapped == "error":
         raise UnmappedLabelError(res.unmapped)
-    out = df.copy()
+    out = df.copy() if copy else df
     out[RAW_COL] = df[label_col].astype("string").str.strip()
     out[CAT_COL] = res.category
     out[BIN_COL] = res.binary

@@ -16,13 +16,18 @@ export interface DatasetProfile {
 export interface DatasetDetail extends DatasetSummary { profile: DatasetProfile }
 export interface Preview { columns: string[]; rows: (string | number | null)[][] }
 export interface ExperimentRow {
-  id: string; name: string; type: string; status: string; model: string | null;
-  metrics: Record<string, number>; updated_at: string;
+  id: string; name: string; type: string; status: string; family: string | null; model: string | null; dataset_id: number | null;
+  seed: number | null; stage: string | null; progress: number; error: string | null; duration_s: number | null; parent_id: string | null;
+  created_at: string; updated_at: string;
+  headline: Partial<Record<"accuracy" | "precision" | "recall" | "f1" | "fpr" | "fnr" | "specificity" | "roc_auc" | "pr_auc", number | null>>;
+  summary?: { train_s: number | null; latency_ms_single: number | null; throughput: number | null; size_mb: number | null;
+    tpr_at_1pct_fpr: number | null; "tpr_at_0.1pct_fpr": number | null; macro_f1: number | null; task: string | null };
 }
 export interface Summary {
   datasets_loaded: number; models_trained: number; experiments_completed: number; experiments_total: number;
   best_model: { name: string; f1: number } | null; best_fpr: number | null;
   unseen_detection_rate: number | null; recent: ExperimentRow[];
+  experiments_running: number; best_fpr_model: string | null; best_fpr_min_recall: number;
 }
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
@@ -98,3 +103,43 @@ export const api2 = {
   compat: (a: number, b: number) => req<Compat>(`/api/datasets/compatibility?a=${a}&b=${b}`),
 };
 export const pct = (n: number, d: number) => d ? `${((100 * n) / d).toFixed(2)}%` : "–";
+
+export interface FixedFpr { target_fpr: number; threshold: number | null; val_fpr: number | null; val_tpr: number | null; reliable: boolean; reason: string | null; test_tpr: number | null; test_fpr: number | null }
+export interface ExperimentDetail extends ExperimentRow {
+  config: { dataset_id: number; preprocessing: Partial<PreprocessConfig>; run: Record<string, unknown> };
+  artifact_path: string | null;
+  meta: { hardware?: { cpu_logical: number; ram_gb: number; platform: string }; prepared_from_cache?: boolean; dataset?: { name: string; version: number; n_rows: number } };
+  metrics: {
+    tp?: number; fp?: number; tn?: number; fn?: number; n?: number;
+    fixed_fpr?: Record<string, FixedFpr>;
+    per_category?: Record<string, { n: number; flagged_rate: number }>;
+    multiclass?: { macro_f1: number; weighted_f1: number; accuracy: number; classes: string[]; confusion_matrix: number[][]; per_class: Record<string, { precision: number; recall: number; f1: number; support: number }> } | null;
+    curves?: { roc?: { fpr: number[]; tpr: number[] }; pr?: { precision: number[]; recall: number[] } };
+    timing?: { tuning_s: number; train_s: number; predict_s_test: number; latency_ms_batch: number; latency_ms_single: number; throughput_samples_per_s: number; peak_rss_mb: number };
+    model_info?: { algorithm: string; params: Record<string, unknown>; train_rows_used: number; train_rows_total: number; train_cap: number | null; size_mb: number; scale_notes: string; eval_rows: { val: number; test: number; val_total: number; test_total: number; eval_cap: number | null } };
+    tuning?: { method: string; scoring: string; cv: number; n_candidates: number; tuning_rows: number; best_params: Record<string, unknown>; best_cv_score: number; wall_time_s: number; from_cache: boolean; notes: string[]; top: { params: Record<string, unknown>; mean_score: number; std_score: number }[] } | null;
+  };
+}
+export interface LogLine { ts: string; level: string; msg: string }
+export interface Algo { key: string; display: string; defaults: Record<string, string | number>; random_space: Record<string, string>; weight_mode: string; probabilities: boolean; train_cap: number | null; tune_cap: number; eval_cap: number | null; notes: string; tags: string[] }
+export interface Catalog { algorithms: Algo[]; data_budgets: { key: string; label: string; max_rows: number | null; note: string }[]; tuning: { methods: string[]; scoring_binary: string[]; scoring_multiclass: string[] } }
+export interface Estimate { rows_used: number; rows_total: number; estimated_peak_ram_gb: number; available_ram_gb: number; total_ram_gb: number; fits: boolean; note: string }
+export interface RunRequest {
+  name?: string; dataset_id: number; models: string[]; preprocessing: Partial<PreprocessConfig>;
+  tuning: { method: string; n_iter: number; cv: number; scoring: string; tuning_rows: number };
+  params: Record<string, Record<string, unknown>>; no_caps: boolean; fixed_fpr_targets: number[];
+}
+export const api3 = {
+  catalog: () => req<Catalog>("/api/models/catalog"),
+  estimate: (id: number, maxRows: number | null) => req<Estimate>(`/api/models/estimate?dataset_id=${id}${maxRows ? `&max_rows=${maxRows}` : ""}`),
+  run: (r: RunRequest) => req<ExperimentRow[]>("/api/experiments", json(r)),
+  list: () => req<ExperimentRow[]>("/api/experiments?limit=200"),
+  get: (id: string) => req<ExperimentDetail>(`/api/experiments/${id}`),
+  logs: (id: string, after: number) => req<{ lines: LogLine[]; next: number }>(`/api/experiments/${id}/logs?after=${after}`),
+  cancel: (id: string) => req<unknown>(`/api/experiments/${id}/cancel`, { method: "POST" }),
+  reproduce: (id: string) => req<ExperimentRow>(`/api/experiments/${id}/reproduce`, { method: "POST" }),
+  remove: (id: string) => req<void>(`/api/experiments/${id}`, { method: "DELETE" }),
+};
+export const ACTIVE = ["queued", "running"];
+export const pctF = (x: number | null | undefined, d = 2) => (x === null || x === undefined ? "–" : `${(x * 100).toFixed(d)}%`);
+export const secs = (x: number | null | undefined) => (x === null || x === undefined ? "–" : x < 90 ? `${x.toFixed(1)} s` : `${(x / 60).toFixed(1)} min`);

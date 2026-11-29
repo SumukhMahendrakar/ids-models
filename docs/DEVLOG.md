@@ -42,7 +42,7 @@ Phase 2: cleaning pipeline, scalers, encoders, feature selection, imbalance hand
 
 ---
 
-## Phase 2 — Dataset engineering and preprocessing  (status: complete, awaiting approval)
+## Phase 2 — Dataset engineering and preprocessing  (status: complete, approved)
 
 | # | What | Why |
 |---|------|-----|
@@ -88,3 +88,51 @@ scikit-learn, imbalanced-learn, joblib (pydantic comes with FastAPI).
 
 ### Remaining / next
 Phase 3: seven traditional ML models, async experiment runner, tuning (RandomizedSearchCV/GridSearchCV with stratified CV), model persistence, training/inference timing, experiment records, Model Laboratory and Training Monitor pages.
+
+
+---
+
+## Phase 3 — Traditional ML, large-data handling, async experiments  (status: complete, awaiting approval)
+
+Trigger: the real CIC-IDS2017 has ~2M rows, so scale became a design input rather than an afterthought. See `docs/LARGE_DATASETS.md`.
+
+| # | What | Why |
+|---|------|-----|
+| 1 | Restored the project from the Phase 2 zip (the sandbox working directory is reset between sessions) and re-verified 48 tests before changing anything | Always start from a known-good baseline |
+| 2 | **DB migration** (`_migrate`): new experiment columns (family, stage, progress, error, artifact, duration, parent, meta) are added in place with `ALTER TABLE` | `create_all` never alters existing tables; users who already ran Phases 1-2 must not lose data. Tested on a legacy-schema database |
+| 3 | **Parquet cache** (`frame_cache.py`): CSV converted once, chunked, atomic write, float64 kept | Parse a ~1 GB CSV once instead of per run; exact duplicate detection stays exact |
+| 4 | **Memory-lean preprocessing**: column-wise inf/negative cleaning, no whole-frame copies, conflict check on a 2-column frame, float32 after dedup, batched transform | The measured cost is ~3.4 KB/row; the previous version would have been markedly higher at 2M rows |
+| 5 | **Class-aware sampler** shared by the loader and `max_rows`: rare classes whole, others at one common rate | Equalising classes would silently change the class prior, and precision/accuracy depend on it. FPR/TPR are prior-independent, but we keep the prior anyway |
+| 6 | **Prepared-data store**: arrays + report + fitted pipeline keyed by dataset hash + config hash; `COMPLETE` marker written last | Preprocessing runs once; all models see identical matrices (fair comparison); half-written caches are never trusted |
+| 7 | **Registry of 7 algorithms** with defaults, random and grid spaces, class-weight mode, and scale caps (SVM train 50k/tune 8k/score 100k; KNN train 200k/tune 30k/score 100k; others full) | Spec section 5 plus a documented answer to the "equal budgets where constraints prevent it" requirement. Caps are written into each experiment record |
+| 8 | **Tuning engine**: RandomizedSearchCV / GridSearchCV, stratified CV, scoring chosen per task, same candidates x folds for every model, tuning on a train-only class-aware subsample, progress per fit, cancellation, content-keyed cache | Equal tuning effort; test/validation never influence hyperparameters; the Training Monitor can show real progress |
+| 9 | **Trainer**: label remapping so boosting works when a class is absent from the training split; timings (train, single-sample latency, batch latency, throughput), process peak RSS, model size, hardware/library metadata, joblib artifact | Spec sections 5 and 11 |
+| 10 | **Metrics module**: accuracy, precision, recall, specificity, FPR, FNR, F1, ROC-AUC, PR-AUC, confusion matrix, macro/weighted averaging, per-class; **fixed-FPR operating points with thresholds taken from validation only**, flagged unreliable when too few benign validation rows exist | FPR is the project's primary metric. Multiclass runs also report a Benign-vs-attack view so FPR is comparable across tasks |
+| 11 | **Job runner** (worker thread), persistent status/progress, JSONL logs, cooperative cancel, 'interrupted' marking on restart | Spec section 15/16: asynchronous runs, status tracking, no loss of results on restart |
+| 12 | **Experiment manager + API**: batch create (one experiment per model), list/filter, detail, logs, cancel, reproduce (re-runs with identical config and seed, tuning cache bypassed), compare, export JSON, delete; `/api/models/catalog`, `/hardware`, `/estimate` | Spec section 14 (history, comparison, reproduction, export) |
+| 13 | **Dashboard rule fix**: 'best FPR' counts only models with recall >= 90% | A model that flags nothing has FPR 0 and would otherwise "win". Caught while designing the summary |
+| 14 | `scripts/scale_probe.py` and the pre-run RAM estimate | Lets you measure your own file before a long run |
+| 15 | Deleting a dataset also removes its Parquet / prepared / pipeline / analysis caches | They can reach GBs; experiment records and models are kept |
+| 16 | UI: Model Laboratory, Experiment Configuration, Training Monitor (progress, live log, ROC on a log-FPR axis with 0.1%/1% marks, fixed-FPR table, confusion matrix, cost panel, tuning summary, sortable benchmark table). Dashboard shows running count | Phase 3 deliverables |
+
+### Tests: 90 total, all passing (42 new)
+Metric values on hand-computed cases; fixed-FPR threshold independent of test scores; unreliable operating points flagged; sampler (rare kept, ratio preserved, deterministic); Parquet cache (idempotent, faithful to CSV); prepared store (hit/miss/seed/incomplete); all 7 algorithms binary and 7 multiclass; **saved model reproduces the stored confusion matrix exactly**; class missing from training; caps applied and recorded; tuning budget equal across models, progress monotone, cancellable, task-aware scoring, cache; job runner (success, failure with traceback, cancel running and queued, throttled progress, restart marks interrupted); legacy-database migration; API end to end (batch, shared prepared data, compare, summary from stored rows, reproduce gives identical metrics, export, delete, validation errors, failure recorded with reason); RAM estimate; dataset delete cleans caches.
+
+### Live checks
+Real server: 7 models launched as a background batch, progress observed, all completed; `kill -9` mid-run then restart: unfinished jobs marked interrupted, completed ones intact, dashboard derived from stored results. Scaling measured at 100k/300k/600k rows (see LARGE_DATASETS.md).
+
+### Dependencies added
+xgboost, lightgbm, pyarrow, psutil, scipy (explicit).
+
+### Known limitations
+- **Not run on your real 2M-row file.** The sandbox has 1 CPU and 3 GB RAM, so I measured up to 600k synthetic rows and extrapolated linearly. Run `scripts/scale_probe.py` on your machine first.
+- Synthetic data is easy (F1 about 0.99 for most models); the numbers shown in tests say nothing about real CIC-IDS2017 performance.
+- A `fit()` already in progress cannot be cancelled; cancellation happens between stages and tuning fits.
+- The runner is in-process: stopping the server stops the job (it is marked interrupted; the prepared-data and tuning caches make a re-run cheaper). No mid-fit checkpointing for classical models (deep-model checkpointing is Phase 4).
+- SVM and KNN default to capped training and scoring subsamples (recorded in each result).
+- 'Peak RAM' is process-wide.
+- Experiment Configuration shows later experiment types disabled; LOACO and cross-dataset arrive in Phase 5, hybrid and ablation in Phase 6.
+- The UI passed typecheck and build but I could not render it in a browser here.
+
+### Remaining / next
+Phase 4: six deep-learning architectures (MLP, 1D-CNN, LSTM, GRU, autoencoder, CNN-LSTM) with early stopping, scheduling, checkpointing and resume, GPU use when available, learning curves; same job runner, prepared-data store and metrics.

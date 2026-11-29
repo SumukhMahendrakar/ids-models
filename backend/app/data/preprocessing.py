@@ -81,35 +81,44 @@ def feature_columns(df: pd.DataFrame, cfg: PreprocessingConfig, label_col: str, 
     return [c for c in df.columns if c not in skip and c.strip().lower() not in skip_l]
 
 
-def clean_frame(df: pd.DataFrame, feats: list[str], cfg: PreprocessingConfig) -> tuple[pd.DataFrame, dict]:
-    """Stateless cleaning. Returns (clean frame, stats). Never learns anything from the data."""
+def clean_frame(df: pd.DataFrame, feats: list[str], cfg: PreprocessingConfig, copy: bool = True) -> tuple[pd.DataFrame, dict]:
+    """Stateless cleaning. Returns (clean frame, stats). Never learns anything from the data.
+    Works column-by-column so peak extra memory is one column, not a second copy of the frame (matters at ~2M rows)."""
     stats: dict = {"rows_in": int(len(df))}
-    df = df.copy()
+    if copy:
+        df = df.copy()
     num = [c for c in feats if pd.api.types.is_numeric_dtype(df[c])]
-    inf_mask = np.isinf(df[num].to_numpy(dtype="float64", na_value=np.nan)) if num else np.zeros((len(df), 0), bool)
-    stats["inf_replaced"] = int(inf_mask.sum())
-    if stats["inf_replaced"]:
-        df[num] = df[num].replace([np.inf, -np.inf], np.nan)
+    inf_total = 0
+    for c in num:
+        col = df[c].to_numpy()
+        if col.dtype.kind == "f":
+            m = np.isinf(col)
+            k = int(m.sum())
+            if k:
+                inf_total += k
+                df.loc[m, c] = np.nan
+    stats["inf_replaced"] = inf_total
 
-    neg_cols = [c for c in num if any(re.search(p, c.strip().lower()) for p in NONNEG_PATTERNS)
-                and not any(re.search(p, c.strip().lower()) for p in NONNEG_EXCLUDE)]
     neg_total, neg_by_col = 0, {}
-    for c in neg_cols:
-        m = df[c] < 0
-        k = int(m.sum())
-        if k:
-            df.loc[m, c] = np.nan
-            neg_by_col[c] = k
-            neg_total += k
+    for c in num:
+        name = c.strip().lower()
+        if any(re.search(p, name) for p in NONNEG_PATTERNS) and not any(re.search(p, name) for p in NONNEG_EXCLUDE):
+            m = df[c] < 0
+            k = int(m.sum())
+            if k:
+                df.loc[m, c] = np.nan
+                neg_by_col[c] = k
+                neg_total += k
     stats["negative_invalid_replaced"] = neg_total
     stats["negative_invalid_by_column"] = neg_by_col
 
     # duplicates: identical features AND label. Conflicts (identical features, different label) are reported, kept.
-    key = pd.util.hash_pandas_object(df[feats], index=False)
-    conflicts = int((df.assign(_h=key.to_numpy()).groupby("_h")[CAT_COL].nunique() > 1).sum())
+    key = pd.util.hash_pandas_object(df[feats], index=False).to_numpy()
+    lab = pd.factorize(df[CAT_COL])[0]
+    conflicts = int((pd.DataFrame({"h": key, "c": lab}).groupby("h")["c"].nunique() > 1).sum())
     stats["conflicting_feature_vectors"] = conflicts
     if cfg.dedupe:
-        full = pd.util.hash_pandas_object(df[feats + [CAT_COL]], index=False)
+        full = pd.util.hash_pandas_object(pd.DataFrame({"h": key, "c": lab}), index=False)
         keep = ~full.duplicated().to_numpy()
         stats["duplicates_removed"] = int((~keep).sum())
         df = df[keep]
@@ -117,6 +126,31 @@ def clean_frame(df: pd.DataFrame, feats: list[str], cfg: PreprocessingConfig) ->
         stats["duplicates_removed"] = 0
     stats["rows_out"] = int(len(df))
     return df, stats
+
+
+# ------------------------------------------------------------------ class-aware sampling
+def class_aware_sample(df: pd.DataFrame, class_col: str, max_rows: int, seed: int) -> pd.DataFrame:
+    """Sample ~max_rows rows while (a) keeping every row of rare classes and (b) sampling the remaining classes at one
+    common rate, so the natural benign:attack ratio among large classes is preserved (precision/accuracy depend on the
+    class prior; equalising classes would silently change them). Exact per-class counts, deterministic for a seed."""
+    n = len(df)
+    if max_rows >= n:
+        return df
+    codes, uniques = pd.factorize(df[class_col].astype("string").fillna("<missing>"))
+    counts = np.bincount(codes, minlength=len(uniques))
+    rare_keep = int(min(5000, max(50, max_rows // 100)))
+    rare = counts < rare_keep
+    rare_total, big_total = int(counts[rare].sum()), int(counts[~rare].sum())
+    rate = 0.0 if big_total == 0 else min(1.0, max(0.0, (max_rows - rare_total) / big_total))
+    rng = np.random.default_rng(seed)
+    keep = np.zeros(n, dtype=bool)
+    for c in range(len(uniques)):
+        pos = np.flatnonzero(codes == c)
+        if rare[c] or rate >= 1.0:
+            keep[pos] = True
+        else:
+            keep[rng.choice(pos, size=int(round(len(pos) * rate)), replace=False)] = True
+    return df[keep]
 
 
 # ------------------------------------------------------------------ splitting
@@ -238,11 +272,15 @@ class PreprocessingPipeline:
         self.feature_names_out_ = ([f"pc_{i + 1}" for i in range(self.pca_.n_components_)] if self.pca_
                                    else [names[i] for i in self.keep_idx_])
 
-    def transform(self, X: pd.DataFrame) -> np.ndarray:
+    def transform(self, X: pd.DataFrame, batch_rows: int = 250_000) -> np.ndarray:
+        """Apply the fitted pipeline. Processed in row batches so ~2M-row frames never need a full float64 copy."""
         if not self.fitted:
             raise RuntimeError("Pipeline is not fitted")
-        Z = self._encode(X, fit=False)
-        return self.pca_.transform(Z).astype("float32") if self.pca_ else Z[:, self.keep_idx_]
+        outs = []
+        for i in range(0, max(len(X), 1), batch_rows):
+            Z = self._encode(X.iloc[i:i + batch_rows], fit=False)
+            outs.append(self.pca_.transform(Z).astype("float32") if self.pca_ else Z[:, self.keep_idx_])
+        return np.vstack(outs)
 
     def summary(self) -> dict:
         return {"fit_rows": int(self.n_train_rows_), "constant_dropped": self.constant_dropped_,
@@ -298,12 +336,17 @@ class PreparedData:
 
 
 def prepare_experiment(df: pd.DataFrame, adapter: DatasetAdapter, cfg: PreprocessingConfig,
-                       label_col: str | None = None, binary_col: str | None = None) -> PreparedData:
+                       label_col: str | None = None, binary_col: str | None = None,
+                       progress=None) -> PreparedData:
+    """`progress(stage, fraction)` is called at each step (used by the job runner). NOTE: consumes `df` (adds label
+    columns in place and may free it) to avoid holding several copies of a multi-GB frame."""
+    tick = progress or (lambda *_: None)
+    tick("labels", 0.02)
     det = detect_label_columns(list(df.columns))
     label_col, binary_col = label_col or det["label_column"], binary_col or det["binary_column"]
     if not label_col:
         raise ValueError("No label column found")
-    df, unmapped_dropped = attach_labels(df, adapter, label_col, binary_col, cfg.on_unmapped)
+    df, unmapped_dropped = attach_labels(df, adapter, label_col, binary_col, cfg.on_unmapped, copy=False)
     feats = feature_columns(df, cfg, label_col, binary_col)
     if cfg.feature_space == "common":
         cf, common_rep = build_common_frame(df, adapter.family)
@@ -313,14 +356,17 @@ def prepare_experiment(df: pd.DataFrame, adapter: DatasetAdapter, cfg: Preproces
         feats = list(cf.columns)
     else:
         common_rep, base = None, df[feats + [CAT_COL, BIN_COL, RAW_COL]]
-    base, cstats = clean_frame(base, feats, cfg)
+    del df
+    tick("cleaning", 0.10)
+    base, cstats = clean_frame(base, feats, cfg, copy=False)
+    for c in feats:  # halve memory AFTER exact-duplicate detection (done in float64 above)
+        if base[c].dtype == "float64":
+            base[c] = base[c].astype("float32")
 
     rows_sampled = None
     if cfg.max_rows and len(base) > cfg.max_rows:
-        # class-aware sample: keep every row of classes smaller than the per-class budget, cap the larger ones
-        per = max(1, cfg.max_rows // max(1, base[CAT_COL].nunique()))
-        parts = [g.sample(min(len(g), per), random_state=cfg.seed) for _, g in base.groupby(CAT_COL)]
-        base = pd.concat(parts).sort_index()
+        # class-aware sample: rare classes whole, other classes at one common rate (natural prior preserved)
+        base = class_aware_sample(base, CAT_COL, cfg.max_rows, cfg.seed)
         rows_sampled = int(len(base))
 
     classes_all = sorted(base[CAT_COL].unique())
@@ -329,13 +375,17 @@ def prepare_experiment(df: pd.DataFrame, adapter: DatasetAdapter, cfg: Preproces
     else:
         lut = {c: i for i, c in enumerate(classes_all)}
         y_all, classes = base[CAT_COL].map(lut).to_numpy(dtype=int), classes_all
+    tick("splitting", 0.30)
     tr, va, te, split_warn = make_splits(base[CAT_COL], cfg)
     X_df = base[feats]
+    tick("fitting preprocessing (train only)", 0.40)
     pipe = PreprocessingPipeline(cfg).fit(X_df.iloc[tr], y_all[tr])          # <-- TRAIN ONLY
+    tick("transforming", 0.70)
     X_tr, X_va, X_te = pipe.transform(X_df.iloc[tr]), pipe.transform(X_df.iloc[va]), pipe.transform(X_df.iloc[te])
     y_tr, y_va, y_te = y_all[tr], y_all[va], y_all[te]
     counts = lambda idx: {str(k): int(v) for k, v in base[CAT_COL].iloc[idx].value_counts().items()}
     pre_counts = counts(tr)
+    tick("imbalance handling (train only)", 0.90)
     X_tr, y_tr, cw, imb = apply_imbalance(X_tr, y_tr, cfg)                    # <-- TRAIN ONLY
 
     report = {

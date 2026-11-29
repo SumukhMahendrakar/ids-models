@@ -100,9 +100,9 @@ def test_summary_derives_from_persisted_rows(client):
     sf = client.app.state.session_factory
     with sf() as db:
         db.add(Experiment(name="e1", experiment_type="closed_set", status="completed", model_name="rf",
-                          metrics_json=json.dumps({"f1": 0.9, "fpr": 0.02})))
+                          metrics_json=json.dumps({"f1": 0.9, "fpr": 0.02, "recall": 0.95})))
         db.add(Experiment(name="e2", experiment_type="closed_set", status="completed", model_name="xgb",
-                          metrics_json=json.dumps({"f1": 0.95, "fpr": 0.01})))
+                          metrics_json=json.dumps({"f1": 0.95, "fpr": 0.01, "recall": 0.97})))
         db.commit()
     s = client.get("/api/experiments/summary").json()
     assert s["best_model"]["name"] == "xgb" and s["best_fpr"] == 0.01 and s["models_trained"] == 2

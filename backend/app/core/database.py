@@ -5,7 +5,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Integer, String, Text, create_engine, event
+from sqlalchemy import DateTime, Float, Integer, String, Text, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from app.core.config import Settings
@@ -56,6 +56,15 @@ class Experiment(Base):
     metrics_json: Mapped[str] = mapped_column(Text, default="{}")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    # --- added in Phase 3 (see _MIGRATIONS below for upgrading databases created earlier)
+    family: Mapped[str | None] = mapped_column(String(30), nullable=True)      # traditional | deep | anomaly | hybrid
+    stage: Mapped[str | None] = mapped_column(String(60), nullable=True)       # human-readable current step
+    progress: Mapped[float] = mapped_column(Float, default=0.0)                # 0..1
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    artifact_path: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    duration_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    parent_id: Mapped[str | None] = mapped_column(String(36), nullable=True)   # set when reproduced from another run
+    meta_json: Mapped[str] = mapped_column(Text, default="{}")                 # hardware/software/timing/tuning details
 
 
 def make_session_factory(settings: Settings) -> sessionmaker[Session]:
@@ -67,4 +76,21 @@ def make_session_factory(settings: Settings) -> sessionmaker[Session]:
         def _pragma(dbapi_conn, _):  # WAL = safer concurrent reads while long experiments write
             dbapi_conn.execute("PRAGMA journal_mode=WAL")
     Base.metadata.create_all(engine)
+    _migrate(engine)
     return sessionmaker(bind=engine, expire_on_commit=False)
+
+
+# create_all() never alters existing tables, so a database created by Phase 1/2 needs the new columns added.
+_MIGRATIONS = {"experiments": {"family": "VARCHAR(30)", "stage": "VARCHAR(60)", "progress": "FLOAT DEFAULT 0",
+                               "error": "TEXT", "artifact_path": "VARCHAR(600)", "duration_s": "FLOAT",
+                               "parent_id": "VARCHAR(36)", "meta_json": "TEXT DEFAULT '{}'"}}
+
+
+def _migrate(engine) -> None:
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table, cols in _MIGRATIONS.items():
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, ddl in cols.items():
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))

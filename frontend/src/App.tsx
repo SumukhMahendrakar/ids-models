@@ -2,6 +2,16 @@ import { useEffect, useState } from "react";
 import Dashboard from "./pages/Dashboard";
 import DatasetExplorer from "./pages/DatasetExplorer";
 import Upcoming from "./pages/Upcoming";
+import ModelLab from "./pages/ModelLab";
+import ExperimentConfig from "./pages/ExperimentConfig";
+import TrainingMonitor from "./pages/TrainingMonitor";
+import type { PreprocessConfig } from "./api";
+
+export interface Draft {
+  models: string[]; params: Record<string, Record<string, string | number>>;
+  pre: Partial<PreprocessConfig>;
+}
+const DEFAULT_DRAFT: Draft = { models: ["lightgbm", "random_forest", "decision_tree"], params: {}, pre: { selection: "none", imbalance: "class_weight", scaler: "standard" } };
 
 interface NavItem { id: string; label: string; phase: number }
 export const NAV: NavItem[] = [
@@ -16,7 +26,7 @@ export const NAV: NavItem[] = [
   { id: "explain", label: "Explainability", phase: 7 },
   { id: "reports", label: "Research Reports", phase: 8 },
 ];
-const CURRENT_PHASE = 1;
+const CURRENT_PHASE = 3;
 
 const useRoute = () => {
   const read = () => location.hash.replace("#", "") || "dashboard";
@@ -27,6 +37,7 @@ const useRoute = () => {
 
 export default function App() {
   const route = useRoute();
+  const [draft, setDraft] = useState<Draft>(DEFAULT_DRAFT);
   const item = NAV.find((n) => n.id === route) ?? NAV[0];
   return (
     <div className="flex min-h-full flex-col md:flex-row">
@@ -51,7 +62,11 @@ export default function App() {
         </ul>
       </nav>
       <main className="flex-1 min-w-0 px-5 py-6 md:px-10 md:py-8">
-        {item.id === "dashboard" ? <Dashboard /> : item.id === "datasets" ? <DatasetExplorer /> : <Upcoming title={item.label} phase={item.phase} />}
+        {item.id === "dashboard" ? <Dashboard /> : item.id === "datasets" ? <DatasetExplorer />
+          : item.id === "lab" ? <ModelLab draft={draft} setDraft={setDraft} />
+          : item.id === "config" ? <ExperimentConfig draft={draft} />
+          : item.id === "monitor" ? <TrainingMonitor />
+          : <Upcoming title={item.label} phase={item.phase} />}
       </main>
     </div>
   );

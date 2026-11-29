@@ -7,7 +7,6 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
-import joblib
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -19,8 +18,9 @@ from app.data.common_features import compatibility
 from app.data.dataset_mapping import (ADAPTERS, GENERIC_BENIGN_NAMES, UnmappedLabelError, attach_labels, cross_dataset_summary,
                                       detect_family, get_adapter)
 from app.data.feature_engineering import analyze_features
-from app.data.ingestion import load_frame
-from app.data.preprocessing import PreprocessingConfig, feature_columns, prepare_experiment
+from app.data.frame_cache import get_frame
+from app.data.prepared_store import get_or_prepare
+from app.data.preprocessing import PreprocessingConfig, feature_columns
 
 router = APIRouter(prefix="/api/datasets", tags=["preprocessing"])
 log = logging.getLogger(__name__)
@@ -42,14 +42,8 @@ def family_for(d: Dataset):
     return get_adapter(fam) if fam else detect_family([c["name"] for c in p.get("columns", [])])
 
 
-def _rare(p: dict) -> set[str]:
-    return {k for k, v in p.get("class_distribution", {}).items() if v < RARE_KEEP}
-
-
 def _load(d: Dataset, settings: Settings, max_rows: int | None, seed: int):
-    p = d.profile()
-    return load_frame(Path(d.stored_path), d.n_rows, max_rows, seed, _rare(p), d.label_column,
-                      chunk_rows=settings.profile_chunk_rows)
+    return get_frame(d, settings, max_rows, seed)
 
 
 @router.get("/compatibility")
@@ -125,27 +119,25 @@ def feature_analysis(dataset_id: int, sample_rows: int = 20000, seed: int = 42, 
 
 
 @router.post("/{dataset_id}/preprocess")
-def run_preprocessing(dataset_id: int, cfg: PreprocessingConfig, db: Session = Depends(get_db),
+def run_preprocessing(dataset_id: int, cfg: PreprocessingConfig, force: bool = False, db: Session = Depends(get_db),
                       settings: Settings = Depends(get_settings)):
-    """Run the full leakage-safe pipeline on this dataset and persist the report + fitted pipeline."""
+    """Run (or load from cache) the full leakage-safe pipeline. The prepared matrices are cached on disk so experiments
+    reuse byte-identical train/val/test data; the report and fitted pipeline are saved with the dataset."""
     d = _ds(db, dataset_id)
     ad = family_for(d)
     if cfg.feature_space == "common" and ad.family not in ("cic_ids2017", "unsw_nb15"):
         raise HTTPException(422, f"Common feature space requires cic_ids2017 or unsw_nb15 (this dataset: {ad.family})")
     try:
-        df = _load(d, settings, cfg.max_rows, cfg.seed)
-        prep = prepare_experiment(df, ad, cfg, d.label_column, d.profile().get("binary_column"))
-    except (ValueError, KeyError) as e:  # includes UnmappedLabelError and pydantic-free validation problems
+        prep, cached = get_or_prepare(d, ad, cfg, settings, d.profile().get("binary_column"), force=force)
+    except (ValueError, KeyError) as e:  # includes UnmappedLabelError
         raise HTTPException(422, str(e)) from e
     art = settings.artifacts_dir / "preprocessing" / f"ds{d.id}_{cfg.config_hash()}.joblib"
-    art.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"pipeline": prep.pipeline, "config": cfg.model_dump(), "classes": prep.classes}, art)
     p = d.profile()
-    p["preprocessing"] = {"config": cfg.model_dump(), "config_hash": cfg.config_hash(), "report": prep.report,
+    p["preprocessing"] = {"config": cfg.model_dump(), "config_hash": cfg.config_hash(), "report": prep.report, "cached": cached,
                           "artifact": str(art), "ran_at": datetime.now(timezone.utc).isoformat()}
     d.profile_json = json.dumps(p)
     db.commit()
-    log.info("preprocessing run", extra={"ctx": {"dataset_id": d.id, "hash": cfg.config_hash(), "rows": prep.report["split_sizes"]}})
+    log.info("preprocessing run", extra={"ctx": {"dataset_id": d.id, "hash": cfg.config_hash(), "cached": cached, "rows": prep.report["split_sizes"]}})
     return p["preprocessing"]
 
 

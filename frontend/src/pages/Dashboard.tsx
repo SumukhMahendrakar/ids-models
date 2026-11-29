@@ -38,8 +38,8 @@ export default function Dashboard() {
 
       <dl className="mt-6 grid grid-cols-2 lg:grid-cols-4 border-y border-rule divide-x divide-rule [&>div]:pl-6 [&>div:first-child]:pl-0">
         <Readout label="Datasets loaded" value={fmtInt(s.datasets_loaded)} note={s.datasets_loaded ? "profiled and stored" : "upload one in Dataset Explorer"} />
-        <Readout label="Experiments completed" value={fmtInt(s.experiments_completed)} note={`${s.models_trained} distinct models trained`} />
-        <Readout label="Best false-positive rate" value={s.best_fpr === null ? null : `${(s.best_fpr * 100).toFixed(2)}%`} note={s.best_fpr === null ? "awaiting Phase 3 experiments" : "lowest across experiments"} />
+        <Readout label="Experiments completed" value={fmtInt(s.experiments_completed)} note={`${s.models_trained} distinct models trained${s.experiments_running ? `, ${s.experiments_running} running` : ""}`} />
+        <Readout label="Best false-positive rate" value={s.best_fpr === null ? null : `${(s.best_fpr * 100).toFixed(2)}%`} note={s.best_fpr === null ? "run experiments in the Model Laboratory" : `${s.best_fpr_model}; lowest among models with recall ≥ ${(s.best_fpr_min_recall * 100).toFixed(0)}%`} />
         <Readout label="Unseen-attack detection" value={s.unseen_detection_rate === null ? null : `${(s.unseen_detection_rate * 100).toFixed(1)}%`} note={s.unseen_detection_rate === null ? "awaiting Phase 5 experiments" : "best held-out category"} />
       </dl>
 
@@ -67,9 +67,9 @@ export default function Dashboard() {
           <h2 className="font-display text-xl font-bold">Build roadmap</h2>
           <ol className="mt-2 border-l-2 border-rule">
             {PHASES.map((p, i) => (
-              <li key={p} className={`relative pl-5 py-2 text-sm ${i === 0 ? "" : "text-muted"}`}>
-                <span className={`absolute -left-[7px] top-3.5 h-3 w-3 rounded-full ${i === 0 ? "bg-signal" : "bg-ground border-2 border-rule"}`} />
-                <span className="num font-medium">Phase {i + 1}.</span> {p}{i === 0 && <span className="ml-2 text-signal font-medium">current</span>}
+              <li key={p} className={`relative pl-5 py-2 text-sm ${i <= 2 ? "" : "text-muted"}`}>
+                <span className={`absolute -left-[7px] top-3.5 h-3 w-3 rounded-full ${i <= 2 ? "bg-signal" : "bg-ground border-2 border-rule"}`} />
+                <span className="num font-medium">Phase {i + 1}.</span> {p}{i === 2 && <span className="ml-2 text-signal font-medium">current</span>}
               </li>
             ))}
           </ol>
