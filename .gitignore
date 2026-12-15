@@ -5,4 +5,4 @@ __pycache__/
 artifacts/
 *.sqlite
 *.db
-datasets/raw/*
+datasets/raw/
