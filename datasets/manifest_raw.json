@@ -1,0 +1,98 @@
+{
+  "manifest_version": "1.0",
+  "stage": "stage0",
+  "captured_at": "2026-12-15T18:07:39.162048+05:30",
+  "raw_root": "datasets/raw",
+  "file_count": 11,
+  "total_size_bytes": 932323615,
+  "files": [
+    {
+      "path": "datasets/raw/MachineLearningCVE/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "role": "cic_ids2017",
+      "sha256": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+      "size_bytes": 77123859,
+      "row_count": 225745,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/MachineLearningCVE/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "role": "cic_ids2017",
+      "sha256": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b",
+      "size_bytes": 76906168,
+      "row_count": 286467,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/MachineLearningCVE/Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "role": "cic_ids2017",
+      "sha256": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+      "size_bytes": 58316725,
+      "row_count": 191033,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/MachineLearningCVE/Monday-WorkingHours.pcap_ISCX.csv",
+      "role": "cic_ids2017",
+      "sha256": "852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34",
+      "size_bytes": 176927918,
+      "row_count": 529918,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/MachineLearningCVE/Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "role": "cic_ids2017",
+      "sha256": "6bcda3857c2504676034e3ea57762d38393cc734cb377a726bd5cb153961b1b5",
+      "size_bytes": 83102436,
+      "row_count": 288602,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/MachineLearningCVE/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "role": "cic_ids2017",
+      "sha256": "d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d",
+      "size_bytes": 52023263,
+      "row_count": 170366,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/MachineLearningCVE/Tuesday-WorkingHours.pcap_ISCX.csv",
+      "role": "cic_ids2017",
+      "sha256": "52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851",
+      "size_bytes": 135078995,
+      "row_count": 445909,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/MachineLearningCVE/Wednesday-workingHours.pcap_ISCX.csv",
+      "role": "cic_ids2017",
+      "sha256": "893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a",
+      "size_bytes": 225166395,
+      "row_count": 692703,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/NUSW-NB15_features(in).csv",
+      "role": "unsw_nb15_schema",
+      "sha256": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+      "size_bytes": 4044,
+      "row_count": 49,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/UNSW_NB15_testing-set(in).csv",
+      "role": "unsw_nb15_test",
+      "sha256": "aa807a145f06f6883101bb649ce4344b632cc2828abd76af038a013a25bba2e8",
+      "size_bytes": 15380797,
+      "row_count": 82332,
+      "read_only": true
+    },
+    {
+      "path": "datasets/raw/UNSW_NB15_training-set(in).csv",
+      "role": "unsw_nb15_train",
+      "sha256": "5e3eb6037dab1c7eabd79d3358ab89f76c11003979e21c6f1e1c2940aa269ae5",
+      "size_bytes": 32293015,
+      "row_count": 175341,
+      "read_only": true
+    }
+  ]
+}

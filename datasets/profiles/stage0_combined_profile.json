@@ -1,0 +1,479 @@
+{
+  "profile_version": "1.0",
+  "stage": "stage0",
+  "generated_at": "2026-12-15T18:14:31.102047+05:30",
+  "manifest_ref": "datasets/manifest_raw.json",
+  "manifest_captured_at": "2026-12-15T18:07:39.162048+05:30",
+  "datasets": {
+    "cic_ids2017_combined": {
+      "dataset": "cic_ids2017_combined",
+      "source_files": [
+        {
+          "path": "datasets/raw/MachineLearningCVE/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+          "role": "cic_ids2017",
+          "sha256": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+          "size_bytes": 77123859,
+          "row_count": 225745,
+          "read_only": true
+        },
+        {
+          "path": "datasets/raw/MachineLearningCVE/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+          "role": "cic_ids2017",
+          "sha256": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b",
+          "size_bytes": 76906168,
+          "row_count": 286467,
+          "read_only": true
+        },
+        {
+          "path": "datasets/raw/MachineLearningCVE/Friday-WorkingHours-Morning.pcap_ISCX.csv",
+          "role": "cic_ids2017",
+          "sha256": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+          "size_bytes": 58316725,
+          "row_count": 191033,
+          "read_only": true
+        },
+        {
+          "path": "datasets/raw/MachineLearningCVE/Monday-WorkingHours.pcap_ISCX.csv",
+          "role": "cic_ids2017",
+          "sha256": "852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34",
+          "size_bytes": 176927918,
+          "row_count": 529918,
+          "read_only": true
+        },
+        {
+          "path": "datasets/raw/MachineLearningCVE/Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+          "role": "cic_ids2017",
+          "sha256": "6bcda3857c2504676034e3ea57762d38393cc734cb377a726bd5cb153961b1b5",
+          "size_bytes": 83102436,
+          "row_count": 288602,
+          "read_only": true
+        },
+        {
+          "path": "datasets/raw/MachineLearningCVE/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+          "role": "cic_ids2017",
+          "sha256": "d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d",
+          "size_bytes": 52023263,
+          "row_count": 170366,
+          "read_only": true
+        },
+        {
+          "path": "datasets/raw/MachineLearningCVE/Tuesday-WorkingHours.pcap_ISCX.csv",
+          "role": "cic_ids2017",
+          "sha256": "52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851",
+          "size_bytes": 135078995,
+          "row_count": 445909,
+          "read_only": true
+        },
+        {
+          "path": "datasets/raw/MachineLearningCVE/Wednesday-workingHours.pcap_ISCX.csv",
+          "role": "cic_ids2017",
+          "sha256": "893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a",
+          "size_bytes": 225166395,
+          "row_count": 692703,
+          "read_only": true
+        }
+      ],
+      "row_count": 2830743,
+      "cleaned_column_count": 78,
+      "model_feature_count": 76,
+      "excluded_columns": [
+        "Destination Port",
+        "Label"
+      ],
+      "label_counts_raw": {
+        "BENIGN": 2273097,
+        "Bot": 1966,
+        "DDoS": 128027,
+        "DoS GoldenEye": 10293,
+        "DoS Hulk": 231073,
+        "DoS Slowhttptest": 5499,
+        "DoS slowloris": 5796,
+        "FTP-Patator": 7938,
+        "Heartbleed": 11,
+        "Infiltration": 36,
+        "PortScan": 158930,
+        "SSH-Patator": 5897,
+        "Web Attack \ufffd Brute Force": 1507,
+        "Web Attack \ufffd Sql Injection": 21,
+        "Web Attack \ufffd XSS": 652
+      },
+      "label_counts_canonical": {
+        "Bot": 1966,
+        "DDoS": 128027,
+        "DoS GoldenEye": 10293,
+        "DoS Hulk": 231073,
+        "DoS Slowhttptest": 5499,
+        "DoS slowloris": 5796,
+        "FTP-Patator": 7938,
+        "Heartbleed": 11,
+        "Infiltration": 36,
+        "Normal": 2273097,
+        "PortScan": 158930,
+        "SSH-Patator": 5897,
+        "Web Attack - Brute Force": 1507,
+        "Web Attack - Sql Injection": 21,
+        "Web Attack - XSS": 652
+      },
+      "common_feature_stats": {
+        "duration_s": {
+          "count": 2830743,
+          "min": -1.3e-05,
+          "max": 119.99999799999999,
+          "mean": 14.785664,
+          "std": 33.653738,
+          "negative_count": 115
+        },
+        "fwd_packets": {
+          "count": 2830743,
+          "min": 1.0,
+          "max": 219759.0,
+          "mean": 9.36116,
+          "std": 749.67266,
+          "negative_count": 0
+        },
+        "bwd_packets": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 291922.0,
+          "mean": 10.39377,
+          "std": 997.388093,
+          "negative_count": 0
+        },
+        "fwd_bytes": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 12900000.0,
+          "mean": 549.302415,
+          "std": 9993.587464,
+          "negative_count": 0
+        },
+        "bwd_bytes": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 655453030.0,
+          "mean": 16162.642546,
+          "std": 2263087.651992,
+          "negative_count": 0
+        },
+        "fwd_pkt_len_mean": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 5940.857143,
+          "mean": 58.201939,
+          "std": 186.091124,
+          "negative_count": 0
+        },
+        "bwd_pkt_len_mean": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 5800.5,
+          "mean": 305.949281,
+          "std": 605.256693,
+          "negative_count": 0
+        },
+        "fwd_iat_mean_s": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 120.0,
+          "mean": 2.610193,
+          "std": 9.525721,
+          "negative_count": 0
+        },
+        "bwd_iat_mean_s": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 120.0,
+          "mean": 1.805784,
+          "std": 8.887196,
+          "negative_count": 0
+        },
+        "flow_pkt_rate_per_s": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 4000000.0,
+          "mean": 70860.538153,
+          "std": 253970.100143,
+          "negative_count": 0
+        },
+        "flow_byte_rate_per_s": {
+          "count": 2830743,
+          "min": 0.0,
+          "max": 2071000000.0,
+          "mean": 1490182.329697,
+          "std": 25907027.298738,
+          "negative_count": 0
+        }
+      }
+    },
+    "unsw_nb15_train": {
+      "dataset": "unsw_nb15_train",
+      "source_files": [
+        {
+          "path": "datasets/raw/UNSW_NB15_training-set(in).csv",
+          "role": "unsw_nb15_train",
+          "sha256": "5e3eb6037dab1c7eabd79d3358ab89f76c11003979e21c6f1e1c2940aa269ae5",
+          "size_bytes": 32293015,
+          "row_count": 175341,
+          "read_only": true
+        }
+      ],
+      "row_count": 175341,
+      "cleaned_column_count": 45,
+      "model_feature_count": 42,
+      "excluded_columns": [
+        "attack_cat",
+        "id",
+        "label"
+      ],
+      "label_counts_raw": {
+        "Analysis": 2000,
+        "Backdoor": 1746,
+        "DoS": 12264,
+        "Exploits": 33393,
+        "Fuzzers": 18184,
+        "Generic": 40000,
+        "Normal": 56000,
+        "Reconnaissance": 10491,
+        "Shellcode": 1133,
+        "Worms": 130
+      },
+      "label_counts_canonical": {
+        "Analysis": 2000,
+        "Backdoor": 1746,
+        "DoS": 12264,
+        "Exploits": 33393,
+        "Fuzzers": 18184,
+        "Generic": 40000,
+        "Normal": 56000,
+        "Reconnaissance": 10491,
+        "Shellcode": 1133,
+        "Worms": 130
+      },
+      "common_feature_stats": {
+        "duration_s": {
+          "count": 175341,
+          "min": 0.0,
+          "max": 59.999989,
+          "mean": 1.359389,
+          "std": 6.48023,
+          "negative_count": 0
+        },
+        "fwd_packets": {
+          "count": 175341,
+          "min": 1.0,
+          "max": 9616.0,
+          "mean": 20.298664,
+          "std": 136.887207,
+          "negative_count": 0
+        },
+        "bwd_packets": {
+          "count": 175341,
+          "min": 0.0,
+          "max": 10974.0,
+          "mean": 18.969591,
+          "std": 110.257956,
+          "negative_count": 0
+        },
+        "fwd_bytes": {
+          "count": 175341,
+          "min": 28.0,
+          "max": 12965233.0,
+          "mean": 8844.843836,
+          "std": 174765.145949,
+          "negative_count": 0
+        },
+        "bwd_bytes": {
+          "count": 175341,
+          "min": 0.0,
+          "max": 14655550.0,
+          "mean": 14928.918564,
+          "std": 143653.808075,
+          "negative_count": 0
+        },
+        "fwd_pkt_len_mean": {
+          "count": 175341,
+          "min": 28.0,
+          "max": 1504.0,
+          "mean": 136.751769,
+          "std": 204.676776,
+          "negative_count": 0
+        },
+        "bwd_pkt_len_mean": {
+          "count": 175341,
+          "min": 0.0,
+          "max": 1458.0,
+          "mean": 124.173382,
+          "std": 258.316319,
+          "negative_count": 0
+        },
+        "fwd_iat_mean_s": {
+          "count": 175341,
+          "min": 0.0,
+          "max": 84.37149600000001,
+          "mean": 0.985977,
+          "std": 7.242225,
+          "negative_count": 0
+        },
+        "bwd_iat_mean_s": {
+          "count": 175341,
+          "min": 0.0,
+          "max": 56.716824,
+          "mean": 0.088216,
+          "std": 0.98709,
+          "negative_count": 0
+        },
+        "flow_pkt_rate_per_s": {
+          "count": 175341,
+          "min": 0.0,
+          "max": 2000000.0,
+          "mean": 190408.577987,
+          "std": 331022.757708,
+          "negative_count": 0
+        },
+        "flow_byte_rate_per_s": {
+          "count": 175341,
+          "min": 0.0,
+          "max": 1497000000.0,
+          "mean": 18415837.106492,
+          "std": 46966929.584214,
+          "negative_count": 0
+        }
+      }
+    },
+    "unsw_nb15_test": {
+      "dataset": "unsw_nb15_test",
+      "source_files": [
+        {
+          "path": "datasets/raw/UNSW_NB15_testing-set(in).csv",
+          "role": "unsw_nb15_test",
+          "sha256": "aa807a145f06f6883101bb649ce4344b632cc2828abd76af038a013a25bba2e8",
+          "size_bytes": 15380797,
+          "row_count": 82332,
+          "read_only": true
+        }
+      ],
+      "row_count": 82332,
+      "cleaned_column_count": 45,
+      "model_feature_count": 42,
+      "excluded_columns": [
+        "attack_cat",
+        "id",
+        "label"
+      ],
+      "label_counts_raw": {
+        "Analysis": 677,
+        "Backdoor": 583,
+        "DoS": 4089,
+        "Exploits": 11132,
+        "Fuzzers": 6062,
+        "Generic": 18871,
+        "Normal": 37000,
+        "Reconnaissance": 3496,
+        "Shellcode": 378,
+        "Worms": 44
+      },
+      "label_counts_canonical": {
+        "Analysis": 677,
+        "Backdoor": 583,
+        "DoS": 4089,
+        "Exploits": 11132,
+        "Fuzzers": 6062,
+        "Generic": 18871,
+        "Normal": 37000,
+        "Reconnaissance": 3496,
+        "Shellcode": 378,
+        "Worms": 44
+      },
+      "common_feature_stats": {
+        "duration_s": {
+          "count": 82332,
+          "min": 0.0,
+          "max": 59.999989,
+          "mean": 1.006756,
+          "std": 4.710416,
+          "negative_count": 0
+        },
+        "fwd_packets": {
+          "count": 82332,
+          "min": 1.0,
+          "max": 10646.0,
+          "mean": 18.666472,
+          "std": 133.91554,
+          "negative_count": 0
+        },
+        "bwd_packets": {
+          "count": 82332,
+          "min": 0.0,
+          "max": 11018.0,
+          "mean": 17.545936,
+          "std": 115.573384,
+          "negative_count": 0
+        },
+        "fwd_bytes": {
+          "count": 82332,
+          "min": 24.0,
+          "max": 14355774.0,
+          "mean": 7993.908165,
+          "std": 171641.219498,
+          "negative_count": 0
+        },
+        "bwd_bytes": {
+          "count": 82332,
+          "min": 0.0,
+          "max": 14657531.0,
+          "mean": 13233.785563,
+          "std": 151470.536206,
+          "negative_count": 0
+        },
+        "fwd_pkt_len_mean": {
+          "count": 82332,
+          "min": 24.0,
+          "max": 1504.0,
+          "mean": 139.528604,
+          "std": 208.470797,
+          "negative_count": 0
+        },
+        "bwd_pkt_len_mean": {
+          "count": 82332,
+          "min": 0.0,
+          "max": 1500.0,
+          "mean": 116.275069,
+          "std": 244.598786,
+          "negative_count": 0
+        },
+        "fwd_iat_mean_s": {
+          "count": 82332,
+          "min": 0.0,
+          "max": 60.009992,
+          "mean": 0.755394,
+          "std": 6.182578,
+          "negative_count": 0
+        },
+        "bwd_iat_mean_s": {
+          "count": 82332,
+          "min": 0.0,
+          "max": 57.73924,
+          "mean": 0.121701,
+          "std": 1.292371,
+          "negative_count": 0
+        },
+        "flow_pkt_rate_per_s": {
+          "count": 82332,
+          "min": 0.0,
+          "max": 2000000.0,
+          "mean": 166171.398496,
+          "std": 300446.971691,
+          "negative_count": 0
+        },
+        "flow_byte_rate_per_s": {
+          "count": 82332,
+          "min": 0.0,
+          "max": 1317000000.0,
+          "mean": 16370462.815414,
+          "std": 45104925.147171,
+          "negative_count": 0
+        }
+      }
+    }
+  }
+}

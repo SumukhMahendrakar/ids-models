@@ -1,0 +1,21 @@
+# Explicit label map for UNSW-NB15 (training-set and testing-set).
+# Every observed attack_cat value maps to a standard category, using the same
+# category names as cic2017_map.yaml wherever a direct counterpart exists.
+# Any label not listed here MUST raise a KeyError / ValueError at load time.
+
+schema_version: "1.0"
+dataset: "unsw_nb15"
+manifest_ref: "datasets/manifest_raw.json"
+strict: true
+
+labels:
+  "Normal": "Normal"
+  "DoS": "DoS"
+  "Exploits": "Exploits"
+  "Reconnaissance": "Reconnaissance"
+  "Fuzzers": "Fuzzers"
+  "Backdoor": "Backdoor"
+  "Shellcode": "Shellcode"
+  "Worms": "Worms"
+  "Analysis": "Analysis"
+  "Generic": "Generic"
