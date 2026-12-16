@@ -10,9 +10,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import datasets, experiments, models, preprocessing
+from app.api import datasets, experiments, models, preprocessing, zeroday
 from app.core.config import Settings
-from app.core.database import make_session_factory
+from app.core.store import Store
 from app.core.logging import setup_logging
 from app.experiments.experiment_manager import mark_interrupted
 from app.services.job_runner import JobRunner
@@ -35,11 +35,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description="Evaluating traditional and deep-learning intrusion detection: FPR and unseen-attack generalisation.",
     )
     app.state.settings = settings
-    app.state.session_factory = make_session_factory(settings)
-    n = mark_interrupted(app.state.session_factory)
+    app.state.store = Store(settings)
+    n = mark_interrupted(app.state.store)
     if n:
         log.warning("marked leftover experiments as interrupted", extra={"ctx": {"count": n}})
-    app.state.runner = JobRunner(app.state.session_factory, settings)
+    app.state.runner = JobRunner(app.state.store, settings)
 
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"], allow_headers=["*"])
 
@@ -64,12 +64,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/health", tags=["system"])
     def health():
-        return {"status": "ok", "version": app.version, "database": settings.db_url.split("://")[0]}
+        return {"status": "ok", "version": app.version, "storage": "files", "results_dir": str(settings.results_dir)}
 
     app.include_router(preprocessing.router)  # before datasets: '/compatibility' must win over '/{dataset_id}'
     app.include_router(datasets.router)
     app.include_router(experiments.router)
     app.include_router(models.router)
+    app.include_router(zeroday.router)
     return app
 
 

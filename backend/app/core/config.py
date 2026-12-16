@@ -1,17 +1,22 @@
-"""Central configuration. All values can be overridden with IDS_* environment variables."""
+"""Central configuration. All values can be overridden with IDS_* environment variables.
+
+Everything lives inside the project folder, so a clone runs without any set-up:
+    data/      uploaded CSV files (git-ignored: large)
+    results/   experiment records, logs, summary.csv, trained models, fitted pipelines
+    cache/     re-creatable speed-ups: Parquet copies, prepared matrices, tuning results, checkpoints (git-ignored)
+"""
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+PROJECT_DIR = Path(__file__).resolve().parents[3]          # .../ids-platform
 
 
 @dataclass(frozen=True)
 class Settings:
-    data_dir: Path = field(default_factory=lambda: Path(os.getenv("IDS_DATA_DIR", BASE_DIR)))
-    database_url: str | None = field(default_factory=lambda: os.getenv("IDS_DATABASE_URL"))
+    data_dir: Path = field(default_factory=lambda: Path(os.getenv("IDS_DATA_DIR", PROJECT_DIR)))
     log_level: str = field(default_factory=lambda: os.getenv("IDS_LOG_LEVEL", "INFO"))
     cors_origins: tuple[str, ...] = field(
         default_factory=lambda: tuple(
@@ -26,17 +31,26 @@ class Settings:
 
     @property
     def datasets_dir(self) -> Path:
-        return self.data_dir / "datasets"
+        return self.data_dir / "data"
+
+    @property
+    def results_dir(self) -> Path:
+        return self.data_dir / "results"
+
+    @property
+    def models_dir(self) -> Path:
+        return self.results_dir / "models"
+
+    @property
+    def pipelines_dir(self) -> Path:
+        return self.results_dir / "pipelines"
 
     @property
     def artifacts_dir(self) -> Path:
-        return self.data_dir / "artifacts"
-
-    @property
-    def db_url(self) -> str:
-        # SQLite by default; any SQLAlchemy URL (e.g. PostgreSQL) works via IDS_DATABASE_URL.
-        return self.database_url or f"sqlite:///{(self.data_dir / 'experiments' / 'ids_platform.db').as_posix()}"
+        """Re-creatable caches (safe to delete)."""
+        return self.data_dir / "cache"
 
     def ensure_dirs(self) -> None:
-        for p in (self.datasets_dir, self.artifacts_dir, self.data_dir / "experiments"):
+        for p in (self.datasets_dir, self.results_dir / "datasets", self.results_dir / "experiments", self.results_dir / "logs",
+                  self.models_dir, self.pipelines_dir, self.artifacts_dir):
             p.mkdir(parents=True, exist_ok=True)

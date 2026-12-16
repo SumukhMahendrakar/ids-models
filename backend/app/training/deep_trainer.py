@@ -172,6 +172,8 @@ def fit_torch(module: nn.Module, cfg: DeepConfig, Xt: torch.Tensor, yt: torch.Te
             sched.load_state_dict(saved["scheduler"])
         state.update({k: saved[k] for k in ("history", "best_val", "best_epoch", "bad", "stopped", "finished")})
         torch.set_rng_state(saved["rng"])
+        if device.type == "cuda" and saved.get("cuda_rng") is not None:   # dropout on the GPU draws from the CUDA generator
+            torch.cuda.set_rng_state(saved["cuda_rng"], device)
         start, resumed_from = saved["epoch"], saved["epoch"]
         say("info", f"resuming from checkpoint after epoch {resumed_from} (best val loss {state['best_val']:.5f} at epoch {state['best_epoch']})")
     best_state = None
@@ -220,7 +222,8 @@ def fit_torch(module: nn.Module, cfg: DeepConfig, Xt: torch.Tensor, yt: torch.Te
             ckpt.save_last({"fingerprint": fingerprint, "epoch": epoch + 1, "model": module.state_dict(), "optimizer": opt.state_dict(),
                             "scheduler": sched.state_dict() if sched else None, "history": state["history"], "best_val": state["best_val"],
                             "best_epoch": state["best_epoch"], "bad": state["bad"], "stopped": state["stopped"], "finished": last,
-                            "rng": torch.get_rng_state()})
+                            "rng": torch.get_rng_state(),
+                            "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None})
         if on_epoch:
             on_epoch(entry, cfg.epochs)
         if state["stopped"]:
@@ -420,13 +423,14 @@ def train_and_evaluate_deep(run: DeepRunConfig, prep: PreparedData, seed: int, e
                        "present_classes": present.tolist() if present is not None else None},
     }
     tick("saving model artifact", 0.95)
-    art = settings.artifacts_dir / "models" / f"{exp_id}.pt"
+    art = settings.models_dir / f"{exp_id}.pt"
     art.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"arch_config": cfg.model_dump(), "n_features": n_feat, "n_out": n_out, "state_dict": module.state_dict(), "order": order.tolist(),
                 "present_classes": None if present is None else present.tolist(), "classes": classes, "task": task, "threshold": threshold,
                 "algorithm": run.model, "run_config": run.model_dump(), "preprocessing_artifact": preprocessing_artifact, "seed": seed}, art)
     result["model_info"]["size_mb"] = round(art.stat().st_size / 1e6, 3)
     result["artifact_path"] = str(art)
+    result["_runtime"] = {"model": model, "spec": spec, "present": present if present is not None else np.arange(2), "scores": ev["scores"]}
     return result
 
 

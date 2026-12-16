@@ -182,3 +182,16 @@ torch (install the build for your hardware; see requirements.txt).
 
 ### Remaining / next
 Phase 5: Isolation Forest and One-Class SVM next to the autoencoder, anomaly-score generation and distributions, leave-one-attack-class-out experiment generator, cross-dataset evaluation, the Zero-Day Evaluation Lab.
+
+## Session 5: Phase 5 backend, GPU, and file-based storage
+
+| # | What | Why |
+|---|---|---|
+| 1 | `models/anomaly_detection/registry.py`, `training/anomaly_trainer.py`: Isolation Forest and One-Class SVM, fitted on benign training rows only; threshold = percentile of benign validation scores | Zero-day detectors must never see attack labels; the same result schema as the other trainers keeps every page and comparison working |
+| 2 | `PreprocessingConfig.withheld_categories` + LOACO split: withheld rows are moved out of train/val into test, audited in the report | Leave-one-attack-class-out without leakage; empty list keeps old config hashes, so existing caches stay valid |
+| 3 | `evaluation/metrics.py`: `unseen_report` (unseen detection rate, known-attack recall, benign FPR, at the default threshold and at fixed FPR) and `score_distribution` | The headline metric of the project; fewer than 30 unseen rows is flagged as high variance |
+| 4 | `experiments/{common,loaco,cross_dataset}.py`, `api/zeroday.py`: batch LOACO (models x folds), cross-dataset A->B and B->A on the common feature space, nothing fitted on B | One code path for all three experiment types |
+| 5 | CUDA: torch cu128 on the RTX 4060; the deep checkpoint now also saves/restores the CUDA RNG state; device-aware test | Resume was not bit-exact on GPU without it |
+| 6 | **Database removed.** `core/store.py` keeps each dataset/experiment as a JSON file under `results/`, written atomically, paths stored relative to the project folder; `results/summary.csv` is rewritten after every completed run. Models and fitted pipelines moved to `results/`, caches to `cache/`, uploads to `data/`. `scripts/migrate_sqlite_to_files.py` converts an old database | Team decision: results should be plain files anyone can open, commit and share; a clone runs without setting up a database. One process owns the folder, so no locking beyond an in-process lock is needed |
+
+Tests: 180 passing (GPU).

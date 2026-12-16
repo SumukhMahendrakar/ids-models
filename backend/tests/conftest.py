@@ -11,7 +11,7 @@ from app.main import create_app
 
 @pytest.fixture()
 def client(tmp_path):
-    app = create_app(Settings(data_dir=tmp_path, database_url=None))
+    app = create_app(Settings(data_dir=tmp_path))
     with TestClient(app) as c:
         c.tmp_path = tmp_path
         yield c

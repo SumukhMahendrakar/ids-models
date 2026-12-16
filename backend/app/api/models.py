@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import psutil
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
-from app.core.database import Dataset
+from app.api.deps import get_store
+from app.core.store import Dataset, Store
 
+from app.models.anomaly_detection.registry import ANOMALY_SPECS
 from app.models.traditional.registry import SPECS, describe_space
 from app.models.deep_learning.registry import DEEP_SPECS, describe_space as deep_space
 from app.models.deep_learning.registry import build_config
@@ -45,8 +45,13 @@ def catalog():
         "random_space": deep_space(s.key), "grid_space": {}, "weight_mode": "class-weighted loss", "probabilities": s.proba, "train_cap": s.train_cap,
         "tune_cap": 0, "eval_cap": s.eval_cap, "notes": s.notes, "tags": list(s.tags), "unsupervised": s.unsupervised,
     } for s in DEEP_SPECS.values()]
+    anomaly = [{
+        "key": s.key, "display": s.display, "defaults": s.defaults, "random_space": {}, "grid_space": {}, "weight_mode": "none (benign-only)",
+        "probabilities": False, "train_cap": s.train_cap, "tune_cap": 0, "eval_cap": s.eval_cap, "notes": s.notes, "tags": list(s.tags),
+        "unsupervised": True,
+    } for s in ANOMALY_SPECS.values()]
     ti = torch_info()
-    return {"algorithms": algos, "deep": deep, "deep_available": ti["deep_available"], "deep_note": ti["deep_note"], "devices": ti["devices"],
+    return {"algorithms": algos, "deep": deep, "anomaly": anomaly, "deep_available": ti["deep_available"], "deep_note": ti["deep_note"], "devices": ti["devices"],
             "data_budgets": DATA_BUDGETS,
             "tuning": {"methods": ["none", "random", "grid"], "scoring_binary": ["f1", "average_precision", "roc_auc"],
                        "scoring_multiclass": ["f1_macro", "f1_weighted"]}}
@@ -63,8 +68,8 @@ BASELINE_GB, KB_PER_ROW_AT_70_COLS = 0.35, 3.4
 
 
 @router.get("/estimate")
-def estimate(dataset_id: int, max_rows: int | None = None, db: Session = Depends(get_db)):
-    d = db.get(Dataset, dataset_id)
+def estimate(dataset_id: int, max_rows: int | None = None, db: Store = Depends(get_store)):
+    d = db.dataset(dataset_id)
     if not d:
         raise HTTPException(404, "Dataset not found")
     rows = min(d.n_rows, max_rows) if max_rows else d.n_rows

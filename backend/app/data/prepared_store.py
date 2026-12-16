@@ -14,7 +14,7 @@ import joblib
 import numpy as np
 
 from app.core.config import Settings
-from app.core.database import Dataset
+from app.core.store import Dataset
 from app.data.dataset_mapping import DatasetAdapter
 from app.data.frame_cache import get_frame
 from app.data.preprocessing import PreparedData, PreprocessingConfig, prepare_experiment
@@ -29,7 +29,7 @@ def store_key(d: Dataset, cfg: PreprocessingConfig) -> str:
 
 def _paths(settings: Settings, d: Dataset, cfg: PreprocessingConfig) -> tuple[Path, Path]:
     return (settings.artifacts_dir / "prepared" / store_key(d, cfg),
-            settings.artifacts_dir / "preprocessing" / f"ds{d.id}_{cfg.config_hash()}.joblib")
+            settings.pipelines_dir / f"ds{d.id}_{cfg.config_hash()}.joblib")
 
 
 def save(prep: PreparedData, d: Dataset, cfg: PreprocessingConfig, settings: Settings) -> None:

@@ -14,7 +14,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from app.core.config import Settings
-from app.core.database import Dataset
+from app.core.store import Dataset
 from app.data.preprocessing import class_aware_sample
 
 log = logging.getLogger(__name__)

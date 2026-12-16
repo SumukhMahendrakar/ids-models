@@ -6,12 +6,10 @@ import logging
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, get_settings
+from app.api.deps import get_settings, get_store
 from app.core.config import Settings
-from app.core.database import Dataset
+from app.core.store import Dataset, Store
 from app.data.dataset_mapping import detect_family
 from app.data.ingestion import IngestionError, save_stream
 from app.data.validation import DatasetValidationError, preview_csv, profile_csv
@@ -36,8 +34,8 @@ def _summary(d: Dataset) -> dict:
     }
 
 
-def _get(db: Session, dataset_id: int) -> Dataset:
-    d = db.get(Dataset, dataset_id)
+def _get(db: Store, dataset_id: int) -> Dataset:
+    d = db.dataset(dataset_id)
     if not d:
         raise HTTPException(404, f"Dataset {dataset_id} not found")
     return d
@@ -49,7 +47,7 @@ def upload_dataset(
     name: str = Form(""),
     source: str = Form(""),
     description: str = Form(""),
-    db: Session = Depends(get_db),
+    db: Store = Depends(get_store),
     settings: Settings = Depends(get_settings),
 ):
     try:
@@ -58,7 +56,7 @@ def upload_dataset(
     except IngestionError as e:
         raise HTTPException(422, str(e)) from e
 
-    existing = db.scalar(select(Dataset).where(Dataset.sha256 == digest))
+    existing = db.dataset_by_sha(digest)
     if existing:
         raise HTTPException(409, f"This exact file is already registered as '{existing.name}' v{existing.version} (id {existing.id})")
 
@@ -69,32 +67,29 @@ def upload_dataset(
         raise HTTPException(422, str(e)) from e
 
     ds_name = name.strip() or Path(file.filename or "dataset").stem.replace(".csv", "")
-    last = db.scalar(select(func.max(Dataset.version)).where(Dataset.name == ds_name)) or 0
-    ds = Dataset(
-        name=ds_name, version=last + 1, source=source.strip(), description=description.strip(),
+    ds = db.add_dataset(Dataset(
+        name=ds_name, version=db.max_version(ds_name) + 1, source=source.strip(), description=description.strip(),
         original_filename=file.filename or path.name, stored_path=str(path), sha256=digest, size_bytes=size,
         n_rows=profile["n_rows"], n_cols=profile["n_cols"], label_column=profile["label_column"],
-        status="profiled", profile_json=json.dumps(profile),
-    )
-    db.add(ds)
-    db.commit()
+        status="profiled", profile_data=profile,
+    ))
     log.info("dataset registered", extra={"ctx": {"dataset_id": ds.id, "rows": ds.n_rows, "sha256": digest[:12]}})
     return {**_summary(ds), "warnings": profile["warnings"]}
 
 
 @router.get("")
-def list_datasets(db: Session = Depends(get_db)):
-    return [_summary(d) for d in db.scalars(select(Dataset).order_by(Dataset.created_at.desc()))]
+def list_datasets(db: Store = Depends(get_store)):
+    return [_summary(d) for d in db.datasets()]
 
 
 @router.get("/{dataset_id}")
-def dataset_detail(dataset_id: int, db: Session = Depends(get_db)):
+def dataset_detail(dataset_id: int, db: Store = Depends(get_store)):
     d = _get(db, dataset_id)
     return {**_summary(d), "profile": d.profile()}
 
 
 @router.get("/{dataset_id}/preview")
-def dataset_preview(dataset_id: int, rows: int = 20, db: Session = Depends(get_db),
+def dataset_preview(dataset_id: int, rows: int = 20, db: Store = Depends(get_store),
                     settings: Settings = Depends(get_settings)):
     d = _get(db, dataset_id)
     if not Path(d.stored_path).exists():
@@ -103,15 +98,14 @@ def dataset_preview(dataset_id: int, rows: int = 20, db: Session = Depends(get_d
 
 
 @router.delete("/{dataset_id}", status_code=204)
-def delete_dataset(dataset_id: int, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+def delete_dataset(dataset_id: int, db: Store = Depends(get_store), settings: Settings = Depends(get_settings)):
     """Remove the dataset, its file and every cache derived from it (Parquet copy, prepared matrices, fitted pipelines,
     analysis). These can be GBs for a ~2M-row dataset. Experiment records and trained models are kept as results."""
     import shutil
     d = _get(db, dataset_id)
     path = Path(d.stored_path)
-    db.delete(d)
-    db.commit()
+    db.delete_dataset(d.id)
     path.unlink(missing_ok=True)
-    for sub in ("cache", "prepared", "preprocessing", "analysis"):
-        for p in (settings.artifacts_dir / sub).glob(f"ds{d.id}_*"):
+    for folder in [settings.artifacts_dir / sub for sub in ("cache", "prepared", "analysis")]:
+        for p in folder.glob(f"ds{d.id}_*"):
             shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)

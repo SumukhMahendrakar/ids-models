@@ -153,7 +153,9 @@ def evaluate_fitted(model, spec, prep: PreparedData, present: np.ndarray, seed: 
             "fixed_fpr": {f"{t:g}": detection_at_fpr(bv_true, sv, bt_true, st, t) for t in fixed_targets}, "per_category": per_cat,
             "multiclass": multiclass_metrics(yte, pt, classes) if task == "multiclass" else None, "curves": curves(bt_true, st),
             "predict_s": predict_s, "latency_single": lat_single,
-            "eval_rows": {"val": int(len(yv)), "test": int(len(yte)), "val_total": int(len(prep.y_val)), "test_total": int(len(prep.y_test))}}
+            "eval_rows": {"val": int(len(yv)), "test": int(len(yte)), "val_total": int(len(prep.y_val)), "test_total": int(len(prep.y_test))},
+            # raw per-row outputs (NOT persisted): used by the unseen-attack and cross-dataset analyses and score distributions
+            "scores": {"val": sv, "val_y": bv_true, "test": st, "test_y": bt_true, "test_pred": bt_pred, "test_cat": catt}}
 
 
 def tuning_cache_path(settings: Settings, key: str) -> Path:
@@ -247,12 +249,13 @@ def train_and_evaluate(run: RunConfig, prep: PreparedData, seed: int, exp_id: st
 
     # ---- persist model
     tick("saving model artifact", 0.95)
-    art = settings.artifacts_dir / "models" / f"{exp_id}.joblib"
+    art = settings.models_dir / f"{exp_id}.joblib"
     art.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({"model": model, "present_classes": present, "classes": classes, "task": task, "algorithm": run.model,
                  "run_config": run.model_dump(), "preprocessing_artifact": preprocessing_artifact, "seed": seed}, art, compress=3)
     result["model_info"]["size_mb"] = round(art.stat().st_size / 1e6, 3)
     result["artifact_path"] = str(art)
+    result["_runtime"] = {"model": model, "spec": spec, "present": present, "scores": ev["scores"]}   # in-memory only
     return result
 
 

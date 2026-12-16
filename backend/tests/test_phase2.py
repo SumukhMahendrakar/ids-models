@@ -295,7 +295,7 @@ def test_api_preprocess_persists_report_and_artifact(client):
     assert r.status_code == 200, r.text
     rep = r.json()["report"]
     assert rep["leakage_audit"]["val_test_rows_seen_during_fit"] == 0 and rep["pipeline"]["n_selected"] == 5
-    assert (client.tmp_path / "artifacts" / "preprocessing").glob("*.joblib")
+    assert list((client.tmp_path / "results" / "pipelines").glob("*.joblib"))
     assert client.get(f"/api/datasets/{d['id']}/preprocess").json()["config_hash"] == r.json()["config_hash"]
     assert client.get(f"/api/datasets/{d['id']}").json()["preprocessing"]["config_hash"] == r.json()["config_hash"]
     assert client.post(f"/api/datasets/{d['id']}/preprocess", json={"test_size": 0.45, "val_size": 0.4}).status_code == 422

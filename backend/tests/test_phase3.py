@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
-from app.core.database import Dataset, Experiment, make_session_factory
+from app.core.store import Experiment, Store
 from app.data.dataset_mapping import CIC
 from app.data.frame_cache import ensure_parquet, get_frame
 from app.data.preprocessing import PreparedData, PreprocessingConfig, class_aware_sample, prepare_experiment
@@ -104,9 +104,8 @@ def test_parquet_cache_built_once_and_matches_csv(tmp_path):
 def test_prepared_store_hit_miss_and_incomplete(client):
     from app.data.prepared_store import _paths, get_or_prepare
     r = client.post("/api/datasets", files={"file": ("a.csv", io.BytesIO(csv_bytes(synthetic_cic(1500))), "text/csv")}, data={"name": "a"})
-    sf, st = client.app.state.session_factory, client.app.state.settings
-    with sf() as db:
-        d = db.get(Dataset, r.json()["id"]); prof = d.profile()
+    st = client.app.state.settings
+    d = client.app.state.store.dataset(r.json()["id"]); prof = d.profile()
     cfg = PreprocessingConfig(on_unmapped="drop", seed=5)
     p1, c1 = get_or_prepare(d, CIC, cfg, st, prof.get("binary_column"))
     p2, c2 = get_or_prepare(d, CIC, cfg, st, prof.get("binary_column"))
@@ -215,23 +214,21 @@ def test_tuning_cache_reused(prep_bin, tmp_path):
 # ---------------------------------------------------------------- job runner + manager
 @pytest.fixture()
 def runner_env(tmp_path):
-    s = Settings(data_dir=tmp_path); f = make_session_factory(s); r = JobRunner(f, s)
+    s = Settings(data_dir=tmp_path); f = Store(s); r = JobRunner(f, s)
     yield s, f, r
     r.shutdown()
 
 
 def _mk(f, name="x"):
-    with f() as db:
-        return em.create_experiment(db, name=name, experiment_type="closed_set", dataset_id=1, model="decision_tree", seed=1, config={}).id
+    return em.create_experiment(f, name=name, experiment_type="closed_set", dataset_id=1, model="decision_tree", seed=1, config={}).id
 
 
 def _wait(f, eid, states, t=15):
     end = time.time() + t
     while time.time() < end:
-        with f() as db:
-            e = db.get(Experiment, eid)
-            if e.status in states:
-                return e
+        e = f.experiment(eid)
+        if e.status in states:
+            return e
         time.sleep(0.05)
     raise AssertionError(f"{eid} never reached {states}")
 
@@ -239,10 +236,10 @@ def _wait(f, eid, states, t=15):
 def test_runner_success_failure_and_logs(runner_env):
     s, f, r = runner_env
     a, b = _mk(f), _mk(f)
-    r.submit(a, lambda ctx: (ctx.log("info", "hello"), {"metrics_json": {"f1": 0.5}})[1])
+    r.submit(a, lambda ctx: (ctx.log("info", "hello"), {"metrics": {"f1": 0.5}})[1])
     r.submit(b, lambda ctx: (_ for _ in ()).throw(ValueError("boom")))
     ea, eb = _wait(f, a, {"completed"}), _wait(f, b, {"failed"})
-    assert json.loads(ea.metrics_json) == {"f1": 0.5} and ea.progress == 1.0 and ea.duration_s is not None
+    assert ea.metrics == {"f1": 0.5} and ea.progress == 1.0 and ea.duration_s is not None
     assert "ValueError: boom" in eb.error
     assert any(l["msg"] == "hello" for l in em.read_logs(s, a)["lines"]) and any(l["level"] == "ERROR" for l in em.read_logs(s, b)["lines"])
 
@@ -256,7 +253,7 @@ def test_runner_cancel_running_and_queued(runner_env):
             time.sleep(0.02)
         raise Cancelled()
     first, second = _mk(f), _mk(f)
-    r.submit(first, slow); r.submit(second, lambda ctx: {"metrics_json": {}})   # max_workers=1: second waits behind first
+    r.submit(first, slow); r.submit(second, lambda ctx: {"metrics": {}})   # max_workers=1: second waits behind first
     assert running.wait(5)
     assert r.cancel(second) and r.cancel(first)
     assert _wait(f, first, {"cancelled"}).status == "cancelled"
@@ -271,33 +268,49 @@ def test_progress_is_throttled_and_persisted(runner_env):
         for i in range(100):
             ctx.progress("work", i / 100)
         ctx.progress("final stage", 0.99)
-        with f() as db:
-            e = db.get(Experiment, eid)
-            assert e.stage == "final stage" and e.progress == pytest.approx(0.99)
+        e = f.experiment(eid)
+        assert e.stage == "final stage" and e.progress == pytest.approx(0.99)
         return {}
     r.submit(eid, job)
     assert _wait(f, eid, {"completed", "failed"}).status == "completed"
 
 
 def test_restart_marks_leftover_jobs_interrupted_and_keeps_completed(tmp_path):
-    s = Settings(data_dir=tmp_path); f = make_session_factory(s)
+    s = Settings(data_dir=tmp_path); f = Store(s)
     a, b = _mk(f), _mk(f)
-    em.update(f, a, status="running"); em.update(f, b, status="completed", metrics_json={"f1": 0.9})
+    em.update(f, a, status="running"); em.update(f, b, status="completed", metrics={"f1": 0.9})
     with TestClient(create_app(s)) as c:
         got = {e["id"]: e for e in c.get("/api/experiments").json()}
     assert got[a]["status"] == "interrupted" and "restarted" in got[a]["error"] and got[b]["status"] == "completed"
     assert got[b]["headline"]["f1"] == 0.9
 
 
-def test_old_database_is_migrated_in_place(tmp_path):
-    (tmp_path / "experiments").mkdir()
-    c = sqlite3.connect(tmp_path / "experiments" / "ids_platform.db")
+def test_records_are_plain_files_with_relative_paths(tmp_path):
+    """Results live in readable JSON files whose paths are relative, so a cloned project folder works elsewhere."""
+    s = Settings(data_dir=tmp_path); f = Store(s)
+    eid = _mk(f)
+    em.update(f, eid, status="completed", metrics={"f1": 0.9}, artifact_path=str(s.models_dir / f"{eid}.joblib"))
+    raw = json.loads((tmp_path / "results" / "experiments" / f"{eid}.json").read_text())
+    assert raw["status"] == "completed" and raw["metrics"] == {"f1": 0.9} and raw["artifact_path"] == f"results/models/{eid}.joblib"
+    assert "f1" in (tmp_path / "results" / "summary.csv").read_text().splitlines()[0]
+    (tmp_path / "results" / "experiments" / "broken.json").write_text("{not json")   # a damaged file never stops the app
+    again = Store(s).experiment(eid)
+    assert again.metrics == {"f1": 0.9} and again.artifact_path == str(tmp_path / "results" / "models" / f"{eid}.joblib")
+
+
+def test_old_sqlite_database_migrates_to_files(tmp_path):
+    import subprocess, sys
+    from pathlib import Path
+    old = tmp_path / "old"; (old / "experiments").mkdir(parents=True)
+    c = sqlite3.connect(old / "experiments" / "ids_platform.db")
+    c.execute("CREATE TABLE datasets (id INTEGER PRIMARY KEY, name TEXT, version INTEGER, source TEXT, description TEXT, original_filename TEXT, stored_path TEXT, sha256 TEXT, size_bytes INTEGER, n_rows INTEGER, n_cols INTEGER, label_column TEXT, status TEXT, profile_json TEXT, created_at TEXT)")
     c.execute("CREATE TABLE experiments (id VARCHAR(36) PRIMARY KEY, name VARCHAR(200), experiment_type VARCHAR(40), status VARCHAR(20), dataset_id INTEGER, model_name VARCHAR(80), seed INTEGER, config_json TEXT, metrics_json TEXT, created_at DATETIME, updated_at DATETIME)")
     c.execute("INSERT INTO experiments VALUES ('old','legacy','closed_set','completed',1,'rf',1,'{}','{\"f1\":0.9}','2026-01-01','2026-01-01')"); c.commit(); c.close()
-    f = make_session_factory(Settings(data_dir=tmp_path))
-    with f() as db:
-        e = db.get(Experiment, "old")
-        assert e.name == "legacy" and e.progress == 0 and e.meta_json in (None, "{}")
+    new = tmp_path / "new"
+    script = Path(__file__).resolve().parents[1] / "scripts" / "migrate_sqlite_to_files.py"
+    subprocess.run([sys.executable, str(script), "--old", str(old), "--apply"], check=True, env={**__import__("os").environ, "IDS_DATA_DIR": str(new)})
+    e = Store(Settings(data_dir=new)).experiment("old")
+    assert e.name == "legacy" and e.metrics == {"f1": 0.9} and e.progress == 0
 
 
 # ---------------------------------------------------------------- API end to end
@@ -390,11 +403,9 @@ def test_failed_experiment_is_recorded_with_reason(client):
 
 
 def test_best_fpr_ignores_models_that_detect_nothing(client):
-    sf = client.app.state.session_factory
-    with sf() as db:
-        db.add(Experiment(name="lazy", experiment_type="closed_set", status="completed", model_name="a", metrics_json=json.dumps({"f1": 0.1, "fpr": 0.0, "recall": 0.0})))
-        db.add(Experiment(name="real", experiment_type="closed_set", status="completed", model_name="b", metrics_json=json.dumps({"f1": 0.9, "fpr": 0.02, "recall": 0.95})))
-        db.commit()
+    st = client.app.state.store
+    st.add_experiment(Experiment(name="lazy", status="completed", model_name="a", metrics={"f1": 0.1, "fpr": 0.0, "recall": 0.0}))
+    st.add_experiment(Experiment(name="real", status="completed", model_name="b", metrics={"f1": 0.9, "fpr": 0.02, "recall": 0.95}))
     s = client.get("/api/experiments/summary").json()
     assert s["best_fpr"] == 0.02 and s["best_fpr_model"] == "b" and s["best_model"]["name"] == "b"
 
@@ -412,7 +423,8 @@ def test_deleting_a_dataset_removes_its_large_caches_but_keeps_experiments(clien
     r = client.post("/api/experiments", json={"dataset_id": ds, "models": ["decision_tree"], "tuning": {"method": "none"}, "preprocessing": {"on_unmapped": "drop"}})
     (e,) = _api_wait(client, [r.json()[0]["id"]])
     art = client.app.state.settings.artifacts_dir
-    assert list((art / "cache").glob(f"ds{ds}_*")) and list((art / "prepared").glob(f"ds{ds}_*")) and list((art / "preprocessing").glob(f"ds{ds}_*"))
+    assert list((art / "cache").glob(f"ds{ds}_*")) and list((art / "prepared").glob(f"ds{ds}_*"))
     assert client.delete(f"/api/datasets/{ds}").status_code == 204
-    assert not list((art / "cache").glob(f"ds{ds}_*")) and not list((art / "prepared").glob(f"ds{ds}_*")) and not list((art / "preprocessing").glob(f"ds{ds}_*"))
+    assert not list((art / "cache").glob(f"ds{ds}_*")) and not list((art / "prepared").glob(f"ds{ds}_*"))
+    assert list(client.app.state.settings.pipelines_dir.glob(f"ds{ds}_*"))   # fitted pipeline is a result: kept with the model
     assert client.get(f"/api/experiments/{e['id']}").json()["status"] == "completed"       # results are kept

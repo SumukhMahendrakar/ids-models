@@ -9,11 +9,10 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, get_settings
+from app.api.deps import get_settings, get_store
 from app.core.config import Settings
-from app.core.database import Dataset
+from app.core.store import Dataset, Store
 from app.data.common_features import compatibility
 from app.data.dataset_mapping import (ADAPTERS, GENERIC_BENIGN_NAMES, UnmappedLabelError, attach_labels, cross_dataset_summary,
                                       detect_family, get_adapter)
@@ -27,8 +26,8 @@ log = logging.getLogger(__name__)
 RARE_KEEP = 5000
 
 
-def _ds(db: Session, dataset_id: int) -> Dataset:
-    d = db.get(Dataset, dataset_id)
+def _ds(db: Store, dataset_id: int) -> Dataset:
+    d = db.dataset(dataset_id)
     if not d:
         raise HTTPException(404, f"Dataset {dataset_id} not found")
     if not Path(d.stored_path).exists():
@@ -47,7 +46,7 @@ def _load(d: Dataset, settings: Settings, max_rows: int | None, seed: int):
 
 
 @router.get("/compatibility")
-def dataset_compatibility(a: int, b: int, db: Session = Depends(get_db)):
+def dataset_compatibility(a: int, b: int, db: Store = Depends(get_store)):
     da, dbb = _ds(db, a), _ds(db, b)
     fa, fb = family_for(da), family_for(dbb)
     for d, f in ((da, fa), (dbb, fb)):
@@ -60,7 +59,7 @@ def dataset_compatibility(a: int, b: int, db: Session = Depends(get_db)):
 
 
 @router.get("/{dataset_id}/mapping")
-def label_mapping(dataset_id: int, db: Session = Depends(get_db)):
+def label_mapping(dataset_id: int, db: Store = Depends(get_store)):
     d = _ds(db, dataset_id)
     p, ad = d.profile(), family_for(d)
     dist = p.get("class_distribution", {})
@@ -79,7 +78,7 @@ class FamilyBody(BaseModel):
 
 
 @router.put("/{dataset_id}/family")
-def set_family(dataset_id: int, body: FamilyBody, db: Session = Depends(get_db)):
+def set_family(dataset_id: int, body: FamilyBody, db: Store = Depends(get_store)):
     d = _ds(db, dataset_id)
     try:
         get_adapter(body.family)
@@ -87,13 +86,13 @@ def set_family(dataset_id: int, body: FamilyBody, db: Session = Depends(get_db))
         raise HTTPException(422, str(e)) from e
     p = d.profile()
     p["family_override"] = body.family
-    d.profile_json = json.dumps(p)
-    db.commit()
+    d.profile_data = p
+    db.save_dataset(d)
     return {"family": body.family}
 
 
 @router.get("/{dataset_id}/analysis")
-def feature_analysis(dataset_id: int, sample_rows: int = 20000, seed: int = 42, db: Session = Depends(get_db),
+def feature_analysis(dataset_id: int, sample_rows: int = 20000, seed: int = 42, db: Store = Depends(get_store),
                      settings: Settings = Depends(get_settings)):
     d = _ds(db, dataset_id)
     sample_rows = max(2000, min(sample_rows, 200_000))
@@ -119,7 +118,7 @@ def feature_analysis(dataset_id: int, sample_rows: int = 20000, seed: int = 42, 
 
 
 @router.post("/{dataset_id}/preprocess")
-def run_preprocessing(dataset_id: int, cfg: PreprocessingConfig, force: bool = False, db: Session = Depends(get_db),
+def run_preprocessing(dataset_id: int, cfg: PreprocessingConfig, force: bool = False, db: Store = Depends(get_store),
                       settings: Settings = Depends(get_settings)):
     """Run (or load from cache) the full leakage-safe pipeline. The prepared matrices are cached on disk so experiments
     reuse byte-identical train/val/test data; the report and fitted pipeline are saved with the dataset."""
@@ -131,19 +130,19 @@ def run_preprocessing(dataset_id: int, cfg: PreprocessingConfig, force: bool = F
         prep, cached = get_or_prepare(d, ad, cfg, settings, d.profile().get("binary_column"), force=force)
     except (ValueError, KeyError) as e:  # includes UnmappedLabelError
         raise HTTPException(422, str(e)) from e
-    art = settings.artifacts_dir / "preprocessing" / f"ds{d.id}_{cfg.config_hash()}.joblib"
+    art = settings.pipelines_dir / f"ds{d.id}_{cfg.config_hash()}.joblib"
     p = d.profile()
     p["preprocessing"] = {"config": cfg.model_dump(), "config_hash": cfg.config_hash(), "report": prep.report, "cached": cached,
                           "artifact": str(art), "ran_at": datetime.now(timezone.utc).isoformat()}
-    d.profile_json = json.dumps(p)
-    db.commit()
+    d.profile_data = p
+    db.save_dataset(d)
     log.info("preprocessing run", extra={"ctx": {"dataset_id": d.id, "hash": cfg.config_hash(), "cached": cached, "rows": prep.report["split_sizes"]}})
     return p["preprocessing"]
 
 
 @router.get("/{dataset_id}/preprocess")
-def last_preprocessing(dataset_id: int, db: Session = Depends(get_db)):
-    d = db.get(Dataset, dataset_id)
+def last_preprocessing(dataset_id: int, db: Store = Depends(get_store)):
+    d = db.dataset(dataset_id)
     if not d:
         raise HTTPException(404, f"Dataset {dataset_id} not found")
     return d.profile().get("preprocessing")

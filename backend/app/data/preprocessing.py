@@ -63,15 +63,24 @@ class PreprocessingConfig(BaseModel):
     exclude_columns: list[str] = Field(default_factory=list)
     exclude_ports: bool = True
     on_unmapped: Literal["error", "drop"] = "error"
+    # Leave-one-attack-class-out (Phase 5): EVERY row of these standard categories is removed from train and validation
+    # (so nothing fitted, tuned, early-stopped or calibrated ever sees them) and placed in the test split.
+    withheld_categories: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check(self):
         if self.test_size + self.val_size >= 0.8:
             raise ValueError("test_size + val_size must leave at least 20% for training")
+        if any(c.strip().lower() in ("benign", "normal") for c in self.withheld_categories):
+            raise ValueError("Benign traffic cannot be withheld; only attack categories can")
+        self.withheld_categories = sorted(dict.fromkeys(self.withheld_categories))
         return self
 
     def config_hash(self) -> str:
-        return hashlib.sha256(json.dumps(self.model_dump(), sort_keys=True).encode()).hexdigest()[:12]
+        d = self.model_dump()
+        if not d["withheld_categories"]:
+            d.pop("withheld_categories")      # keeps hashes (and prepared-data caches) of earlier phases valid
+        return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
 
 # ------------------------------------------------------------------ stateless cleaning
@@ -377,6 +386,21 @@ def prepare_experiment(df: pd.DataFrame, adapter: DatasetAdapter, cfg: Preproces
         y_all, classes = base[CAT_COL].map(lut).to_numpy(dtype=int), classes_all
     tick("splitting", 0.30)
     tr, va, te, split_warn = make_splits(base[CAT_COL], cfg)
+    loaco = None
+    if cfg.withheld_categories:
+        unknown = [c for c in cfg.withheld_categories if c not in set(classes_all)]
+        if unknown:
+            raise ValueError(f"Withheld categor{'y' if len(unknown) == 1 else 'ies'} {unknown} not present after cleaning. "
+                             f"Available attack categories: {[c for c in classes_all if c != 'Benign']}")
+        w = base[CAT_COL].isin(cfg.withheld_categories).to_numpy()
+        n_tr, n_va = int(w[tr].sum()), int(w[va].sum())
+        te = np.sort(np.concatenate([te, tr[w[tr]], va[w[va]]]))    # unseen rows go to test, whichever split they were in
+        tr, va = tr[~w[tr]], va[~w[va]]
+        if len(np.unique(y_all[tr])) < 2:
+            raise ValueError("Withholding these categories leaves a single class in the training split")
+        loaco = {"withheld": cfg.withheld_categories, "withheld_rows_total": int(w.sum()), "moved_from_train": n_tr,
+                 "moved_from_val": n_va, "withheld_rows_in_test": int(w[te].sum()),
+                 "rule": "every row of a withheld category is excluded from training and validation (never dropped at random)"}
     X_df = base[feats]
     tick("fitting preprocessing (train only)", 0.40)
     pipe = PreprocessingPipeline(cfg).fit(X_df.iloc[tr], y_all[tr])          # <-- TRAIN ONLY
@@ -395,10 +419,11 @@ def prepare_experiment(df: pd.DataFrame, adapter: DatasetAdapter, cfg: Preproces
                         "val": int(len(va)), "test": int(len(te))},
         "category_counts": {"train": pre_counts, "val": counts(va), "test": counts(te)},
         "classes": classes, "features_in": len(feats), "pipeline": pipe.summary(), "imbalance": imb,
-        "common_feature_report": common_rep, "warnings": split_warn + imb["warnings"],
+        "common_feature_report": common_rep, "warnings": split_warn + imb["warnings"], "loaco": loaco,
         "leakage_audit": {"preprocessing_fit_rows": int(len(tr)), "fit_partition": "train",
                           "val_test_rows_seen_during_fit": 0, "resampling_partition": "train",
-                          "test_used_for_selection_or_thresholds": False},
+                          "test_used_for_selection_or_thresholds": False,
+                          "withheld_rows_in_train_or_val": 0 if loaco else None},
     }
     return PreparedData(X_tr, y_tr, X_va, y_va, X_te, y_te, base[CAT_COL].iloc[va].to_numpy(),
                         base[CAT_COL].iloc[te].to_numpy(), classes, pipe, cw,

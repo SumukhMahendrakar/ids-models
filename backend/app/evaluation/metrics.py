@@ -77,6 +77,58 @@ def detection_at_fpr(y_val, s_val, y_test, s_test, target_fpr: float) -> dict:
     return res
 
 
+MIN_RELIABLE_UNSEEN = 30            # fewer withheld test rows than this -> rate flagged as high-variance
+
+
+def score_distribution(scores, categories, thresholds: dict[str, float | None] | None = None, bins: int = 40) -> dict:
+    """Histogram of the model's malicious-ness / anomaly score per standard category, on SHARED bin edges, as the fraction of
+    that category's rows in each bin (so a 30-row category and a 300k-row category are comparable). Bin range is the
+    0.5-99.5% quantile range of all scores; values outside are clipped into the end bins (recorded)."""
+    s = np.asarray(scores, dtype="float64")
+    cats = np.asarray(categories).astype(str)
+    ok = np.isfinite(s)
+    s, cats = s[ok], cats[ok]
+    if len(s) == 0:
+        return {}
+    lo, hi = (float(v) for v in np.quantile(s, [0.005, 0.995]))
+    if hi <= lo:
+        hi = lo + 1e-6
+    edges = np.linspace(lo, hi, bins + 1)
+    out = {}
+    for c in np.unique(cats):
+        v = np.clip(s[cats == c], lo, hi)
+        h, _ = np.histogram(v, bins=edges)
+        out[str(c)] = {"n": int(len(v)), "fraction": (h / max(len(v), 1)).round(6).tolist(), "median": float(np.median(v))}
+    return {"edges": edges.round(6).tolist(), "by_category": out, "clip_range": [lo, hi],
+            "thresholds": {k: v for k, v in (thresholds or {}).items() if v is not None}}
+
+
+def unseen_report(pred, score, categories, withheld: list[str], fixed_fpr: dict[str, dict]) -> dict:
+    """Leave-one-attack-class-out result. `pred` are default-threshold binary predictions; `fixed_fpr` are the operating
+    points whose thresholds were chosen on VALIDATION (which contains no withheld rows)."""
+    pred, score, cats = np.asarray(pred).astype(int), np.asarray(score, dtype="float64"), np.asarray(categories).astype(str)
+    unseen = np.isin(cats, withheld)
+    benign = cats == "Benign"
+    known = ~unseen & ~benign
+    rate = lambda m, p: float(p[m].mean()) if m.any() else None
+    def block(p):
+        return {"unseen_detection_rate": rate(unseen, p), "known_attack_recall": rate(known, p), "benign_fpr": rate(benign, p),
+                "per_withheld": {c: {"n": int((cats == c).sum()), "detection_rate": rate(cats == c, p)} for c in withheld}}
+    out = {"withheld": list(withheld), "n_unseen": int(unseen.sum()), "n_known_attack": int(known.sum()), "n_benign": int(benign.sum()),
+           "default_threshold": block(pred), "at_fixed_fpr": {}, "high_variance": bool(unseen.sum() < MIN_RELIABLE_UNSEEN),
+           "note": (f"only {int(unseen.sum())} withheld rows in the test split: the unseen detection rate is high-variance"
+                    if unseen.sum() < MIN_RELIABLE_UNSEEN else None)}
+    for t, op in fixed_fpr.items():
+        thr = op.get("threshold")
+        if thr is None:
+            out["at_fixed_fpr"][t] = {"threshold": None, "reliable": False, "reason": op.get("reason"), "unseen_detection_rate": None,
+                                      "known_attack_recall": None, "benign_fpr": None, "per_withheld": {}}
+        else:
+            out["at_fixed_fpr"][t] = {"threshold": thr, "reliable": op.get("reliable"), "reason": op.get("reason"),
+                                      **block((score >= thr).astype(int))}
+    return out
+
+
 def curves(y_true, score, max_points: int = 200) -> dict:
     """Down-sampled ROC and PR curves (stored with the experiment so plots never need the model or data again)."""
     y_true = np.asarray(y_true).astype(int)

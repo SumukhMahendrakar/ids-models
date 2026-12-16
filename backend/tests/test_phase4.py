@@ -96,7 +96,9 @@ def test_every_architecture_trains_and_reports_same_schema_as_traditional(arch, 
     if arch != "autoencoder":
         assert hist[-1]["train_loss"] < hist[0]["train_loss"] and hist[-1]["val_f1"] is not None
     t, mi = r["timing"], r["model_info"]
-    assert t["train_s"] > 0 and t["latency_ms_single"] > 0 and t["throughput_samples_per_s"] > 0 and t["gpu_peak_mb"] is None and mi["device"] == "cpu"
+    assert t["train_s"] > 0 and t["latency_ms_single"] > 0 and t["throughput_samples_per_s"] > 0
+    gpu = torch.cuda.is_available()        # device 'auto' uses the GPU when present (Phase 5: tested on an RTX 4060 too)
+    assert mi["device"].startswith("cuda" if gpu else "cpu") and ((t["gpu_peak_mb"] or 0) > 0 if gpu else t["gpu_peak_mb"] is None)
     assert mi["n_parameters"] > 0 and mi["size_mb"] > 0 and r["artifact_path"].endswith(".pt")
 
 
