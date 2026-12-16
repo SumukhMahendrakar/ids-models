@@ -208,7 +208,20 @@ Tests: 180 passing (GPU).
 | 6 | `frontend/dist` committed; `main.py` serves it with explicit content types (some Windows registries map `.js` to `text/plain`) and an SPA fallback | No Node needed to run |
 | 7 | CIC-IDS2017 (all 8 day files, 2,830,743 rows) loaded as dataset 3, with closed-set, LOACO and cross-dataset batches queued | Second dataset for the generalisation questions |
 | 8 | `app.main.app` is created lazily | Importing `app.main` in tests must never open the real `results/` folder |
-
 | 9 | `results/demo/*.npz`: up to 400 test rows of every category, written when the demo loads the full prepared split | `cache/` is not committed, so a fresh clone would otherwise have no rows to score; about 0.2 MB per dataset. The demo labels these rows "test sample" |
 
 Tests: 188 passing (`tests/test_site.py` adds 9, including a fresh-clone run with `cache/` deleted).
+
+## Session 7: all experiments, results committed, README, handoff
+
+| # | What | Why |
+|---|---|---|
+| 1 | All 174 queued runs finished (baselines on both datasets, LOACO 72 + 56, cross-dataset 16), none failed; `results/` committed (232 MB, largest file 19.7 MB) | A clone shows every result and runs the demo without retraining |
+| 2 | Saved models stored the absolute path of their preprocessing file; now relative (`experiments/common.portable_path`), existing files rewritten by `scripts/portable_artifacts.py` | No machine paths in a public repository; demo scores verified unchanged before/after (only Random Forest differed, at 1e-16, from threaded summation order) |
+| 3 | README in two parts; `scripts/readme_results.py` writes every table from `results/` (truncates scores, rounds false-alarm rates/times/sizes up) | Numbers can never drift from the result files or be rounded in a model's favour |
+| 4 | `scripts/reproduce.py` + `docs/experiments/*.json`: rebuild both datasets (SHA-256 checked; the CIC join rule reproduces the recorded hash) and queue every batch; tested end to end on an empty data folder | Reproducibility from raw files |
+| 5 | Demo shows extreme probabilities compactly (`<0.0001%`, `>99.9%`) | Readability |
+| 6 | `docs/HANDOFF.md` | Anyone (or any agent) can continue: rules, status, map, gotchas, next steps |
+
+Tests: 188 passing.
+

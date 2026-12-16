@@ -463,6 +463,7 @@ ids-platform/
 ├── docs/
 │   ├── experiments/              the experiment batches behind every result (JSON)
 │   ├── screenshots/              images used in this README
+│   ├── HANDOFF.md                current status, rules and next steps: read first to continue the work
 │   └── DEVLOG.md, PHASE_*.md     development log and per-phase reports
 ├── results/                      committed: run records, models, pipelines, logs, summary.csv
 ├── data/                         uploaded datasets (not committed)
