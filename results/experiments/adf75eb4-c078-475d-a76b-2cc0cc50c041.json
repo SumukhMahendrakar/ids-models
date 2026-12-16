@@ -1,0 +1,2072 @@
+{
+ "name": "Hybrid xgboost + autoencoder \u00b7 withheld Analysis",
+ "type": "hybrid",
+ "id": "adf75eb4-c078-475d-a76b-2cc0cc50c041",
+ "status": "completed",
+ "dataset_id": 1,
+ "model": "hybrid",
+ "seed": 42,
+ "family": "hybrid",
+ "stage": "done",
+ "progress": 1.0,
+ "error": null,
+ "artifact_path": null,
+ "duration_s": 1.9,
+ "parent_id": null,
+ "config": {
+  "base_type": "loaco",
+  "prepared_data_key": "ds1_5e3eb603_4ed74bcdd405",
+  "withheld_categories": [
+   "Analysis"
+  ],
+  "test_dataset_id": null,
+  "preprocessing": {
+   "task": "binary",
+   "feature_space": "native",
+   "common_feature_subset": null,
+   "scaler": "standard",
+   "log_transform": false,
+   "impute_strategy": "median",
+   "near_constant_threshold": 1.0,
+   "selection": "none",
+   "n_features": null,
+   "variance_threshold": 0.0,
+   "correlation_threshold": 0.95,
+   "rfe_estimator": "random_forest",
+   "imbalance": "class_weight",
+   "max_resampled_rows": 2000000,
+   "test_size": 0.2,
+   "val_size": 0.1,
+   "seed": 42,
+   "max_rows": null,
+   "dedupe": true,
+   "exclude_columns": [],
+   "exclude_ports": true,
+   "on_unmapped": "error",
+   "withheld_categories": [
+    "Analysis"
+   ]
+  },
+  "group_id": "975939bafea6",
+  "supervised": {
+   "model": "xgboost",
+   "experiment_id": "fa7a11ef-eaa4-4ecc-8edd-5ace47bc1c69"
+  },
+  "anomaly": {
+   "model": "autoencoder",
+   "experiment_id": "a42b2c18-48aa-439c-be79-aa59f1367365"
+  },
+  "pair_selection": "closed-set validation: best F1 (supervised), best ROC-AUC (anomaly)",
+  "calibration": "validation only; false-alarm budget split evenly between the two components"
+ },
+ "metrics": {
+  "f1": 0.8446454113413002,
+  "precision": 0.9918725617685306,
+  "recall": 0.7354760948171957,
+  "fpr": 0.007226825978030449,
+  "accuracy": 0.8524733821145336,
+  "tp": 9153,
+  "fp": 75,
+  "tn": 10303,
+  "fn": 3292,
+  "headline_variant": "rule_based@0.01",
+  "variants": {
+   "rule_based@uncalibrated": {
+    "params": {
+     "s": 0.9209867026402004,
+     "lo": 0.9,
+     "a": 0.9899788013104645,
+     "a_hi": 0.9899788013104645,
+     "t": 0.9554827519753324
+    },
+    "val_fpr": 0.08595105029870881,
+    "test": {
+     "f1": 0.9369412707957506,
+     "precision": 0.93488,
+     "recall": 0.9390116512655685,
+     "fpr": 0.07843515128155713,
+     "accuracy": 0.9310782982079481,
+     "tp": 11686,
+     "fp": 814,
+     "tn": 9564,
+     "fn": 759
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.8343789209535759,
+     "known_attack_recall": 0.9543820846004977,
+     "benign_fpr": 0.07843515128155713,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.8343789209535759
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 264,
+      "malicious": 1294,
+      "suspicious": 6,
+      "unknown": 30
+     },
+     "Backdoor": {
+      "benign": 0,
+      "malicious": 307,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 9564,
+      "malicious": 721,
+      "suspicious": 7,
+      "unknown": 86
+     },
+     "DoS": {
+      "benign": 4,
+      "malicious": 756,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "Exploits": {
+      "benign": 38,
+      "malicious": 3930,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "Fuzzers": {
+      "benign": 447,
+      "malicious": 2773,
+      "suspicious": 3,
+      "unknown": 7
+     },
+     "Generic": {
+      "benign": 2,
+      "malicious": 834,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 1,
+      "malicious": 1503,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 3,
+      "malicious": 215,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 0,
+      "malicious": 26,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "rule_based@0.01": {
+    "params": {
+     "s": 0.995,
+     "lo": 0.9,
+     "a": 0.9975,
+     "a_hi": 0.9975,
+     "t": 1.0
+    },
+    "val_fpr": 0.006745037579495085,
+    "test": {
+     "f1": 0.8446454113413002,
+     "precision": 0.9918725617685306,
+     "recall": 0.7354760948171957,
+     "fpr": 0.007226825978030449,
+     "accuracy": 0.8524733821145336,
+     "tp": 9153,
+     "fp": 75,
+     "tn": 10303,
+     "fn": 3292
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.7841907151819323,
+     "known_attack_recall": 0.7283199705096305,
+     "benign_fpr": 0.007226825978030449,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.7841907151819323
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 344,
+      "malicious": 1218,
+      "suspicious": 13,
+      "unknown": 19
+     },
+     "Backdoor": {
+      "benign": 3,
+      "malicious": 304,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10303,
+      "malicious": 48,
+      "suspicious": 7,
+      "unknown": 20
+     },
+     "DoS": {
+      "benign": 63,
+      "malicious": 694,
+      "suspicious": 3,
+      "unknown": 1
+     },
+     "Exploits": {
+      "benign": 342,
+      "malicious": 3625,
+      "suspicious": 2,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 2373,
+      "malicious": 837,
+      "suspicious": 18,
+      "unknown": 2
+     },
+     "Generic": {
+      "benign": 23,
+      "malicious": 813,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 74,
+      "malicious": 1430,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 67,
+      "malicious": 151,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 3,
+      "malicious": 23,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "rule_based@0.001": {
+    "params": {
+     "s": 0.9995,
+     "lo": 0.99,
+     "a": 0.99975,
+     "a_hi": 0.99975,
+     "t": 1.0
+    },
+    "val_fpr": 0.0005781460782424359,
+    "test": {
+     "f1": 0.5722639454222325,
+     "precision": 0.9985994397759104,
+     "recall": 0.4010445962233829,
+     "fpr": 0.0006745037579495086,
+     "accuracy": 0.6730929325680235,
+     "tp": 4991,
+     "fp": 7,
+     "tn": 10371,
+     "fn": 7454
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.5646173149309912,
+     "known_attack_recall": 0.3770159432310386,
+     "benign_fpr": 0.0006745037579495086,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.5646173149309912
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 694,
+      "malicious": 897,
+      "suspicious": 0,
+      "unknown": 3
+     },
+     "Backdoor": {
+      "benign": 116,
+      "malicious": 191,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10371,
+      "malicious": 7,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 410,
+      "malicious": 350,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 1863,
+      "malicious": 2096,
+      "suspicious": 10,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 3031,
+      "malicious": 198,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 100,
+      "malicious": 736,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 1013,
+      "malicious": 491,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 212,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 15,
+      "malicious": 11,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "weighted@uncalibrated": {
+    "params": {
+     "s": 0.9209867026402004,
+     "lo": 0.9,
+     "a": 0.9899788013104645,
+     "a_hi": 0.9899788013104645,
+     "t": 0.9554827519753324
+    },
+    "val_fpr": 0.011755636924262864,
+    "test": {
+     "f1": 0.7596286786490223,
+     "precision": 0.9852696298193928,
+     "recall": 0.6180795500200884,
+     "fpr": 0.011081133166313355,
+     "accuracy": 0.7867063926740568,
+     "tp": 7692,
+     "fp": 115,
+     "tn": 10263,
+     "fn": 4753
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.7760351317440402,
+     "known_attack_recall": 0.5948760482904801,
+     "benign_fpr": 0.011081133166313355,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.7760351317440402
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 357,
+      "malicious": 1232,
+      "suspicious": 5,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 34,
+      "malicious": 273,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10263,
+      "malicious": 113,
+      "suspicious": 2,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 157,
+      "malicious": 604,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 746,
+      "malicious": 3223,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 2426,
+      "malicious": 804,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 39,
+      "malicious": 797,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 798,
+      "malicious": 706,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 193,
+      "malicious": 25,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 3,
+      "malicious": 23,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "weighted@0.01": {
+    "params": {
+     "s": 0.995,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 0.9620350741954135
+    },
+    "val_fpr": 0.00982848333012141,
+    "test": {
+     "f1": 0.7485397633667815,
+     "precision": 0.9882678618507778,
+     "recall": 0.6024106066693451,
+     "fpr": 0.008575833493929466,
+     "accuracy": 0.7793015817377207,
+     "tp": 7497,
+     "fp": 89,
+     "tn": 10289,
+     "fn": 4948
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.7722710163111669,
+     "known_attack_recall": 0.5774582987743065,
+     "benign_fpr": 0.008575833493929466,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.7722710163111669
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 363,
+      "malicious": 1206,
+      "suspicious": 25,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 36,
+      "malicious": 271,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10289,
+      "malicious": 25,
+      "suspicious": 64,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 169,
+      "malicious": 573,
+      "suspicious": 19,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 817,
+      "malicious": 3090,
+      "suspicious": 62,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 2505,
+      "malicious": 447,
+      "suspicious": 278,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 43,
+      "malicious": 789,
+      "suspicious": 4,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 817,
+      "malicious": 675,
+      "suspicious": 12,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 195,
+      "malicious": 22,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 3,
+      "malicious": 23,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "weighted@0.001": {
+    "params": {
+     "s": 0.9995,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 0.9918095972248989
+    },
+    "val_fpr": 0.0009635767970707265,
+    "test": {
+     "f1": 0.42213218536338315,
+     "precision": 0.9949268874962698,
+     "recall": 0.2678987545198875,
+     "fpr": 0.0016380805550202352,
+     "accuracy": 0.6000525785391929,
+     "tp": 3334,
+     "fp": 17,
+     "tn": 10361,
+     "fn": 9111
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.2465495608531995,
+     "known_attack_recall": 0.2710349276564372,
+     "benign_fpr": 0.0016380805550202352,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.2465495608531995
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 1201,
+      "malicious": 360,
+      "suspicious": 33,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 210,
+      "malicious": 83,
+      "suspicious": 14,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10361,
+      "malicious": 4,
+      "suspicious": 13,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 563,
+      "malicious": 128,
+      "suspicious": 70,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 2445,
+      "malicious": 1162,
+      "suspicious": 362,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 2995,
+      "malicious": 106,
+      "suspicious": 129,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 117,
+      "malicious": 683,
+      "suspicious": 36,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 1351,
+      "malicious": 119,
+      "suspicious": 34,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 209,
+      "malicious": 2,
+      "suspicious": 7,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 20,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "escalation@uncalibrated": {
+    "params": {
+     "s": 0.9209867026402004,
+     "lo": 0.9,
+     "a": 0.9899788013104645,
+     "a_hi": 0.9899788013104645,
+     "t": 0.9554827519753324
+    },
+    "val_fpr": 0.07920601271921372,
+    "test": {
+     "f1": 0.9385173247381144,
+     "precision": 0.9411717171717172,
+     "recall": 0.9358778625954198,
+     "fpr": 0.0701483908267489,
+     "accuracy": 0.9331376243263375,
+     "tp": 11647,
+     "fp": 728,
+     "tn": 9650,
+     "fn": 798
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.8155583437892095,
+     "known_attack_recall": 0.9535526679568703,
+     "benign_fpr": 0.0701483908267489,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.8155583437892095
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 294,
+      "malicious": 1294,
+      "suspicious": 6,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 0,
+      "malicious": 307,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 9650,
+      "malicious": 721,
+      "suspicious": 7,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 5,
+      "malicious": 756,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 39,
+      "malicious": 3930,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 454,
+      "malicious": 2773,
+      "suspicious": 3,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 2,
+      "malicious": 834,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 1,
+      "malicious": 1503,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 3,
+      "malicious": 215,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 0,
+      "malicious": 26,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "escalation@0.01": {
+    "params": {
+     "s": 0.995,
+     "lo": 0.9,
+     "a": 0.995,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.006552322220080941,
+    "test": {
+     "f1": 0.845724306613134,
+     "precision": 0.9933868169991327,
+     "recall": 0.7362796303736441,
+     "fpr": 0.005877818462131432,
+     "accuracy": 0.8535249528983919,
+     "tp": 9163,
+     "fp": 61,
+     "tn": 10317,
+     "fn": 3282
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.7766624843161857,
+     "known_attack_recall": 0.730347433416275,
+     "benign_fpr": 0.005877818462131432,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.7766624843161857
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 356,
+      "malicious": 1218,
+      "suspicious": 20,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 3,
+      "malicious": 304,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10317,
+      "malicious": 48,
+      "suspicious": 13,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 63,
+      "malicious": 694,
+      "suspicious": 4,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 339,
+      "malicious": 3625,
+      "suspicious": 5,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 2354,
+      "malicious": 837,
+      "suspicious": 39,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 23,
+      "malicious": 813,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 74,
+      "malicious": 1430,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 67,
+      "malicious": 151,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 3,
+      "malicious": 23,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "escalation@0.001": {
+    "params": {
+     "s": 0.9995,
+     "lo": 0.99,
+     "a": 0.9995,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.0005781460782424359,
+    "test": {
+     "f1": 0.5732454883987396,
+     "precision": 0.9986027944111776,
+     "recall": 0.40200883889112093,
+     "fpr": 0.0006745037579495086,
+     "accuracy": 0.6736187179599527,
+     "tp": 5003,
+     "fp": 7,
+     "tn": 10371,
+     "fn": 7442
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.5633626097867002,
+     "known_attack_recall": 0.37830614689890335,
+     "benign_fpr": 0.0006745037579495086,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.5633626097867002
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 696,
+      "malicious": 897,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 116,
+      "malicious": 191,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10371,
+      "malicious": 7,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 406,
+      "malicious": 350,
+      "suspicious": 5,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 1858,
+      "malicious": 2096,
+      "suspicious": 15,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 3027,
+      "malicious": 198,
+      "suspicious": 5,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 100,
+      "malicious": 736,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 1013,
+      "malicious": 491,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 211,
+      "malicious": 6,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 15,
+      "malicious": 11,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "override@uncalibrated": {
+    "params": {
+     "s": 0.9209867026402004,
+     "lo": 0.9,
+     "a": 0.9899788013104645,
+     "a_hi": 0.9899788013104645,
+     "t": 0.9554827519753324
+    },
+    "val_fpr": 0.08595105029870881,
+    "test": {
+     "f1": 0.9369412707957506,
+     "precision": 0.93488,
+     "recall": 0.9390116512655685,
+     "fpr": 0.07843515128155713,
+     "accuracy": 0.9310782982079481,
+     "tp": 11686,
+     "fp": 814,
+     "tn": 9564,
+     "fn": 759
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.8343789209535759,
+     "known_attack_recall": 0.9543820846004977,
+     "benign_fpr": 0.07843515128155713,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.8343789209535759
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 264,
+      "malicious": 1294,
+      "suspicious": 0,
+      "unknown": 36
+     },
+     "Backdoor": {
+      "benign": 0,
+      "malicious": 307,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 9564,
+      "malicious": 721,
+      "suspicious": 0,
+      "unknown": 93
+     },
+     "DoS": {
+      "benign": 4,
+      "malicious": 756,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "Exploits": {
+      "benign": 38,
+      "malicious": 3930,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "Fuzzers": {
+      "benign": 447,
+      "malicious": 2773,
+      "suspicious": 0,
+      "unknown": 10
+     },
+     "Generic": {
+      "benign": 2,
+      "malicious": 834,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 1,
+      "malicious": 1503,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 3,
+      "malicious": 215,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 0,
+      "malicious": 26,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "override@0.01": {
+    "params": {
+     "s": 0.995,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.995,
+     "t": 1.0
+    },
+    "val_fpr": 0.009250337251878975,
+    "test": {
+     "f1": 0.8459734167318217,
+     "precision": 0.9891374489137449,
+     "recall": 0.7390116512655684,
+     "fpr": 0.009732125650414338,
+     "accuracy": 0.8532620602024273,
+     "tp": 9197,
+     "fp": 101,
+     "tn": 10277,
+     "fn": 3248
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.7936010037641155,
+     "known_attack_recall": 0.7309925352502074,
+     "benign_fpr": 0.009732125650414338,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.7936010037641155
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 329,
+      "malicious": 1218,
+      "suspicious": 0,
+      "unknown": 47
+     },
+     "Backdoor": {
+      "benign": 3,
+      "malicious": 304,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10277,
+      "malicious": 48,
+      "suspicious": 0,
+      "unknown": 53
+     },
+     "DoS": {
+      "benign": 62,
+      "malicious": 694,
+      "suspicious": 0,
+      "unknown": 5
+     },
+     "Exploits": {
+      "benign": 338,
+      "malicious": 3625,
+      "suspicious": 0,
+      "unknown": 6
+     },
+     "Fuzzers": {
+      "benign": 2349,
+      "malicious": 837,
+      "suspicious": 0,
+      "unknown": 44
+     },
+     "Generic": {
+      "benign": 23,
+      "malicious": 813,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 74,
+      "malicious": 1430,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 67,
+      "malicious": 151,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 3,
+      "malicious": 23,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "override@0.001": {
+    "params": {
+     "s": 0.9995,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.9995,
+     "t": 1.0
+    },
+    "val_fpr": 0.0007708614376565812,
+    "test": {
+     "f1": 0.5739478957915831,
+     "precision": 0.998406374501992,
+     "recall": 0.40273202089192445,
+     "fpr": 0.0007708614376565812,
+     "accuracy": 0.6739692415545722,
+     "tp": 5012,
+     "fp": 8,
+     "tn": 10370,
+     "fn": 7433
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.56900878293601,
+     "known_attack_recall": 0.37830614689890335,
+     "benign_fpr": 0.0007708614376565812,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.56900878293601
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 687,
+      "malicious": 897,
+      "suspicious": 0,
+      "unknown": 10
+     },
+     "Backdoor": {
+      "benign": 116,
+      "malicious": 191,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10370,
+      "malicious": 7,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "DoS": {
+      "benign": 406,
+      "malicious": 350,
+      "suspicious": 0,
+      "unknown": 5
+     },
+     "Exploits": {
+      "benign": 1858,
+      "malicious": 2096,
+      "suspicious": 0,
+      "unknown": 15
+     },
+     "Fuzzers": {
+      "benign": 3027,
+      "malicious": 198,
+      "suspicious": 0,
+      "unknown": 5
+     },
+     "Generic": {
+      "benign": 100,
+      "malicious": 736,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 1013,
+      "malicious": 491,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 211,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "Worms": {
+      "benign": 15,
+      "malicious": 11,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "supervised_only@uncalibrated": {
+    "params": {
+     "s": 0.9209867026402004,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.07901329735979958,
+    "test": {
+     "f1": 0.9383970327366554,
+     "precision": 0.9416619467594466,
+     "recall": 0.9351546805946163,
+     "fpr": 0.06947388706879938,
+     "accuracy": 0.9330499934276826,
+     "tp": 11638,
+     "fp": 721,
+     "tn": 9657,
+     "fn": 807
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.8117942283563363,
+     "known_attack_recall": 0.9532761957423279,
+     "benign_fpr": 0.06947388706879938,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.8117942283563363
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 300,
+      "malicious": 1294,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 0,
+      "malicious": 307,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 9657,
+      "malicious": 721,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 5,
+      "malicious": 756,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 39,
+      "malicious": 3930,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 457,
+      "malicious": 2773,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 2,
+      "malicious": 834,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 1,
+      "malicious": 1503,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 3,
+      "malicious": 215,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 0,
+      "malicious": 26,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "supervised_only@0.01": {
+    "params": {
+     "s": 0.99,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.00982848333012141,
+    "test": {
+     "f1": 0.8726667566230378,
+     "precision": 0.9911115651818553,
+     "recall": 0.7795098433105665,
+     "fpr": 0.008383118134515321,
+     "accuracy": 0.8759584629540376,
+     "tp": 9701,
+     "fp": 87,
+     "tn": 10291,
+     "fn": 2744
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.7728983688833124,
+     "known_attack_recall": 0.7804810616533039,
+     "benign_fpr": 0.008383118134515321,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.7728983688833124
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 362,
+      "malicious": 1232,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 3,
+      "malicious": 304,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10291,
+      "malicious": 87,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 39,
+      "malicious": 722,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 211,
+      "malicious": 3758,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 2058,
+      "malicious": 1172,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 7,
+      "malicious": 829,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 24,
+      "malicious": 1480,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 38,
+      "malicious": 180,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 2,
+      "malicious": 24,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "supervised_only@0.001": {
+    "params": {
+     "s": 0.999,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.0009635767970707265,
+    "test": {
+     "f1": 0.736457699330493,
+     "precision": 0.9984871406959153,
+     "recall": 0.5833668139815187,
+     "fpr": 0.001059934476777799,
+     "accuracy": 0.7723349252946589,
+     "tp": 7260,
+     "fp": 11,
+     "tn": 10367,
+     "fn": 5185
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.732120451693852,
+     "known_attack_recall": 0.5615150677356926,
+     "benign_fpr": 0.001059934476777799,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.732120451693852
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 427,
+      "malicious": 1167,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Backdoor": {
+      "benign": 43,
+      "malicious": 264,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Benign": {
+      "benign": 10367,
+      "malicious": 11,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 207,
+      "malicious": 554,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Exploits": {
+      "benign": 922,
+      "malicious": 3047,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Fuzzers": {
+      "benign": 2935,
+      "malicious": 295,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Generic": {
+      "benign": 60,
+      "malicious": 776,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Reconnaissance": {
+      "benign": 404,
+      "malicious": 1100,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Shellcode": {
+      "benign": 181,
+      "malicious": 37,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Worms": {
+      "benign": 6,
+      "malicious": 20,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "anomaly_only@uncalibrated": {
+    "params": {
+     "s": 2.0,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.9899788013104645,
+     "t": 1.0
+    },
+    "val_fpr": 0.010021198689535556,
+    "test": {
+     "f1": 0.35098772724289556,
+     "precision": 0.9577363896848138,
+     "recall": 0.2148654077942949,
+     "fpr": 0.011370206205434573,
+     "accuracy": 0.5667090216010165,
+     "tp": 2674,
+     "fp": 118,
+     "tn": 10260,
+     "fn": 9771
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.19385194479297366,
+     "known_attack_recall": 0.217952262464289,
+     "benign_fpr": 0.011370206205434573,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.19385194479297366
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 1285,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 309
+     },
+     "Backdoor": {
+      "benign": 238,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 69
+     },
+     "Benign": {
+      "benign": 10260,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 118
+     },
+     "DoS": {
+      "benign": 606,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 155
+     },
+     "Exploits": {
+      "benign": 2877,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 1092
+     },
+     "Fuzzers": {
+      "benign": 3005,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 225
+     },
+     "Generic": {
+      "benign": 137,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 699
+     },
+     "Reconnaissance": {
+      "benign": 1392,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 112
+     },
+     "Shellcode": {
+      "benign": 211,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 7
+     },
+     "Worms": {
+      "benign": 20,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 6
+     }
+    }
+   },
+   "anomaly_only@0.01": {
+    "params": {
+     "s": 2.0,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.99,
+     "t": 1.0
+    },
+    "val_fpr": 0.00982848333012141,
+    "test": {
+     "f1": 0.3507712504102396,
+     "precision": 0.9577060931899641,
+     "recall": 0.21470470068300523,
+     "fpr": 0.011370206205434573,
+     "accuracy": 0.5666213907023616,
+     "tp": 2672,
+     "fp": 118,
+     "tn": 10260,
+     "fn": 9773
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.19385194479297366,
+     "known_attack_recall": 0.21776794765459404,
+     "benign_fpr": 0.011370206205434573,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.19385194479297366
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 1285,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 309
+     },
+     "Backdoor": {
+      "benign": 238,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 69
+     },
+     "Benign": {
+      "benign": 10260,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 118
+     },
+     "DoS": {
+      "benign": 606,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 155
+     },
+     "Exploits": {
+      "benign": 2879,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 1090
+     },
+     "Fuzzers": {
+      "benign": 3005,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 225
+     },
+     "Generic": {
+      "benign": 137,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 699
+     },
+     "Reconnaissance": {
+      "benign": 1392,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 112
+     },
+     "Shellcode": {
+      "benign": 211,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 7
+     },
+     "Worms": {
+      "benign": 20,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 6
+     }
+    }
+   },
+   "anomaly_only@0.001": {
+    "params": {
+     "s": 2.0,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.999,
+     "t": 1.0
+    },
+    "val_fpr": 0.0009635767970707265,
+    "test": {
+     "f1": 0.12744214006612564,
+     "precision": 0.9826187717265353,
+     "recall": 0.06813981518682202,
+     "fpr": 0.0014453651956060898,
+     "accuracy": 0.4912150024098497,
+     "tp": 848,
+     "fp": 15,
+     "tn": 10363,
+     "fn": 11597
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.037641154328732745,
+     "known_attack_recall": 0.07262003501981384,
+     "benign_fpr": 0.0014453651956060898,
+     "per_withheld": {
+      "Analysis": {
+       "n": 1594,
+       "detection_rate": 0.037641154328732745
+      }
+     }
+    },
+    "states_by_category": {
+     "Analysis": {
+      "benign": 1534,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 60
+     },
+     "Backdoor": {
+      "benign": 296,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 11
+     },
+     "Benign": {
+      "benign": 10363,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 15
+     },
+     "DoS": {
+      "benign": 723,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 38
+     },
+     "Exploits": {
+      "benign": 3778,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 191
+     },
+     "Fuzzers": {
+      "benign": 3177,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 53
+     },
+     "Generic": {
+      "benign": 374,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 462
+     },
+     "Reconnaissance": {
+      "benign": 1477,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 27
+     },
+     "Shellcode": {
+      "benign": 217,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "Worms": {
+      "benign": 21,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 5
+     }
+    }
+   }
+  },
+  "pairs": {
+   "xgboost+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8446454113413002,
+      "precision": 0.9918725617685306,
+      "recall": 0.7354760948171957,
+      "fpr": 0.007226825978030449,
+      "accuracy": 0.8524733821145336,
+      "tp": 9153,
+      "fp": 75,
+      "tn": 10303,
+      "fn": 3292
+     },
+     "unseen_detection_rate": 0.7841907151819323
+    }
+   },
+   "xgboost+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8422902599204514,
+      "precision": 0.9922632668628092,
+      "recall": 0.7316994777018883,
+      "fpr": 0.006841395259202158,
+      "accuracy": 0.8505893177934539,
+      "tp": 9106,
+      "fp": 71,
+      "tn": 10307,
+      "fn": 3339
+     },
+     "unseen_detection_rate": 0.7647427854454203
+    }
+   },
+   "xgboost+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8446373332102128,
+      "precision": 0.9927284566963317,
+      "recall": 0.7349939734833266,
+      "fpr": 0.006455964540373868,
+      "accuracy": 0.8525610130131884,
+      "tp": 9147,
+      "fp": 67,
+      "tn": 10311,
+      "fn": 3298
+     },
+     "unseen_detection_rate": 0.7810539523212046
+    }
+   },
+   "lightgbm+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8359694826944548,
+      "precision": 0.9927079880676168,
+      "recall": 0.721976697468863,
+      "fpr": 0.006359606860666795,
+      "accuracy": 0.8455067256714718,
+      "tp": 8985,
+      "fp": 66,
+      "tn": 10312,
+      "fn": 3460
+     },
+     "unseen_detection_rate": 0.7823086574654956
+    }
+   },
+   "lightgbm+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.832952372066987,
+      "precision": 0.9928825622775801,
+      "recall": 0.7173965447971072,
+      "fpr": 0.0061668915012526495,
+      "accuracy": 0.8430968759584629,
+      "tp": 8928,
+      "fp": 64,
+      "tn": 10314,
+      "fn": 3517
+     },
+     "unseen_detection_rate": 0.7622333751568381
+    }
+   },
+   "lightgbm+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8356610800744879,
+      "precision": 0.9933591588267847,
+      "recall": 0.7211731619124147,
+      "fpr": 0.005781460782424359,
+      "accuracy": 0.845331463874162,
+      "tp": 8975,
+      "fp": 60,
+      "tn": 10318,
+      "fn": 3470
+     },
+     "unseen_detection_rate": 0.7791718946047679
+    }
+   },
+   "random_forest+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8356584821428571,
+      "precision": 0.9918313279611436,
+      "recall": 0.721976697468863,
+      "fpr": 0.0071304682983233765,
+      "accuracy": 0.8451562020768523,
+      "tp": 8985,
+      "fp": 74,
+      "tn": 10304,
+      "fn": 3460
+     },
+     "unseen_detection_rate": 0.7829360100376411
+    }
+   },
+   "random_forest+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8314659197012139,
+      "precision": 0.9922005571030641,
+      "recall": 0.715548413017276,
+      "fpr": 0.006745037579495085,
+      "accuracy": 0.8418262279279674,
+      "tp": 8905,
+      "fp": 70,
+      "tn": 10308,
+      "fn": 3540
+     },
+     "unseen_detection_rate": 0.7622333751568381
+    }
+   },
+   "random_forest+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8351566500628462,
+      "precision": 0.9926958831341302,
+      "recall": 0.7207713941341904,
+      "fpr": 0.006359606860666795,
+      "accuracy": 0.8448494939315603,
+      "tp": 8970,
+      "fp": 66,
+      "tn": 10312,
+      "fn": 3475
+     },
+     "unseen_detection_rate": 0.7791718946047679
+    }
+   },
+   "logistic_regression+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.6747421317111875,
+      "precision": 0.9873065015479876,
+      "recall": 0.5124949779027722,
+      "fpr": 0.007901329735979958,
+      "accuracy": 0.7305788020856154,
+      "tp": 6378,
+      "fp": 82,
+      "tn": 10296,
+      "fn": 6067
+     },
+     "unseen_detection_rate": 0.7760351317440402
+    }
+   },
+   "logistic_regression+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.668650688207472,
+      "precision": 0.9872881355932204,
+      "recall": 0.5055042185616714,
+      "fpr": 0.007804972056272885,
+      "accuracy": 0.7268106734434562,
+      "tp": 6291,
+      "fp": 81,
+      "tn": 10297,
+      "fn": 6154
+     },
+     "unseen_detection_rate": 0.7553324968632371
+    }
+   },
+   "logistic_regression+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.6727802809435462,
+      "precision": 0.9884735202492212,
+      "recall": 0.5099236641221374,
+      "fpr": 0.0071304682983233765,
+      "accuracy": 0.729527231301757,
+      "tp": 6346,
+      "fp": 74,
+      "tn": 10304,
+      "fn": 6099
+     },
+     "unseen_detection_rate": 0.7722710163111669
+    }
+   },
+   "mlp+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.7920811202317721,
+      "precision": 0.992377495462795,
+      "recall": 0.6590598633989554,
+      "fpr": 0.006070533821545578,
+      "accuracy": 0.8113306751960742,
+      "tp": 8202,
+      "fp": 63,
+      "tn": 10315,
+      "fn": 4243
+     },
+     "unseen_detection_rate": 0.7823086574654956
+    }
+   },
+   "mlp+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.7892928021685464,
+      "precision": 0.9925736547358169,
+      "recall": 0.6551225391723584,
+      "fpr": 0.005877818462131432,
+      "accuracy": 0.8092713490776848,
+      "tp": 8153,
+      "fp": 61,
+      "tn": 10317,
+      "fn": 4292
+     },
+     "unseen_detection_rate": 0.7622333751568381
+    }
+   },
+   "mlp+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.7921155611382192,
+      "precision": 0.9932154107099588,
+      "recall": 0.658738449176376,
+      "fpr": 0.005396030063596069,
+      "accuracy": 0.8114621215440564,
+      "tp": 8198,
+      "fp": 56,
+      "tn": 10322,
+      "fn": 4247
+     },
+     "unseen_detection_rate": 0.7791718946047679
+    }
+   }
+  },
+  "latency": {
+   "rows": 22823,
+   "device": "cuda",
+   "supervised_s": 0.013241599954199046,
+   "anomaly_s": 0.018374099978245795,
+   "fusion_s": 0.002636199991684407,
+   "total_s": 0.03425189992412925,
+   "us_per_row": 1.5007623854939862,
+   "rows_per_s": 666328.0007986362,
+   "note": "batch scoring of the whole test split on the training laptop"
+  },
+  "unseen_detection_rate": 0.7841907151819323,
+  "unseen": {
+   "unseen_detection_rate": 0.7841907151819323,
+   "known_attack_recall": 0.7283199705096305,
+   "benign_fpr": 0.007226825978030449,
+   "per_withheld": {
+    "Analysis": {
+     "n": 1594,
+     "detection_rate": 0.7841907151819323
+    }
+   }
+  }
+ },
+ "meta": {
+  "hardware": {
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.10",
+   "cpu_logical": 16,
+   "cpu_physical": 8,
+   "ram_gb": 25.4,
+   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU (9 GB)",
+   "libs": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0"
+   },
+   "torch": "2.11.0+cu128",
+   "deep_available": true,
+   "devices": [
+    "cpu",
+    "cuda"
+   ],
+   "deep_note": null
+  },
+  "n_val": 10615,
+  "n_test": 22823
+ },
+ "created_at": "2026-12-16T14:49:44.532571+00:00",
+ "updated_at": "2026-12-16T14:49:44.532571+00:00"
+}

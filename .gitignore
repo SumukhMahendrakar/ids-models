@@ -1,8 +1,20 @@
-.venv/
-__pycache__/
-*.py[cod]
+﻿__pycache__/
+*.pyc
 .pytest_cache/
-artifacts/
-*.sqlite
-*.db
+node_modules/
+.venv/
+.env
+
+# uploaded datasets are large: put the CSVs in data/ yourself (see README)
+data/*
+!data/.gitkeep
+
+# re-creatable speed-ups (safe to delete at any time)
+cache/
+
+# results/ (experiment records, logs, summary.csv, trained models, fitted pipelines) IS committed,
+# so a fresh clone shows the results and runs the demo without retraining.
+# Training checkpoints live in cache/, not results/.
+
+# raw datasets (download separately, see README)
 datasets/raw/
