@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T15:34:57+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T15:34:57+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T15:34:57+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 574,718, val 82,103, test 164,206"}
+{"ts": "2026-12-16T15:35:33+00:00", "level": "INFO", "msg": "LightGBM: best params {'colsample_bytree': 0.7669219209468507, 'learning_rate': 0.10859531344085706, 'min_child_samples': 96, 'n_estimators': 241, 'num_leaves': 120} (cv f1=0.9942)"}
+{"ts": "2026-12-16T15:35:44+00:00", "level": "INFO", "msg": "LightGBM: fit in 10.8s, peak RSS 2285 MB"}
+{"ts": "2026-12-16T15:35:45+00:00", "level": "INFO", "msg": "test: F1=0.9964 FPR=0.0751% TPR=0.9972"}
+{"ts": "2026-12-16T15:35:46+00:00", "level": "INFO", "msg": "experiment completed in 48.5s"}

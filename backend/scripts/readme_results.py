@@ -204,9 +204,22 @@ def blocks(res: dict, db: Store) -> dict[str, str]:
         out["hardware"] = (f"{hw.get('gpu') or 'no GPU'}; {hw.get('cpu_physical')} CPU cores ({hw.get('cpu_logical')} threads); "
                            f"{hw.get('ram_gb')} GB RAM; {hw.get('platform')}; Python {hw.get('python')}, PyTorch {hw.get('torch')}, "
                            + ", ".join(f"{k} {v}" for k, v in (hw.get("libs") or {}).items()) + ".")
-    # recorded compute time per kind of experiment (model fitting, tuning and scoring; data preparation not included)
+    # Paired results use the same match rules and unrounded observations as the Lab.
+    from app.services.benchmark import benchmark
+    repeat_rows = []
+    for study in benchmark(db):
+        paired = study["metrics"]["f1"]
+        for side, model in (("a", "XGBoost"), ("b", "LightGBM")):
+            f1 = paired[side]
+            ci = f1["ci95"]
+            repeat_rows.append([study["dataset"], model, str(f1["n"]), score(f1["mean"], 5), up(f1["std"], 5),
+                                f"{score(ci[0], 5)} to {up(ci[1], 5)}" if ci else "–",
+                                pct_low(study["metrics"]["fpr"][side]["mean"], 4)])
+    out["repeats"] = table(["Dataset", "Model", "Paired seeds", "Mean F1", "F1 SD", "95% t-interval", "Mean FPR"],
+                           repeat_rows, "llrrrrr") if repeat_rows else "_No matched runs._"
+    # Elapsed worker time includes preparation or reading the cache.
     names = {d.id: d.name for d in db.datasets()}
-    kinds = {"closed_set": "Baseline (all models)", "loaco": "Leave-one-attack-out", "cross_dataset": "Cross-dataset"}
+    kinds = {"closed_set": "Closed set including repeats", "loaco": "Leave-one-attack-out", "cross_dataset": "Cross-dataset"}
     agg: dict[tuple, list] = {}
     for e in db.experiments(status="completed"):
         if e.experiment_type in kinds:

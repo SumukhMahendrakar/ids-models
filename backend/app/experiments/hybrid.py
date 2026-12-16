@@ -1,7 +1,7 @@
 """Phase 6: evaluate the hybrid supervised + anomaly detector, with its ablation, on every completed split.
 
-Nothing is retrained. For each prepared split that already has completed runs (the closed-set baseline of each dataset
-and every leave-one-attack-class-out fold), the saved supervised model and the saved benign-only anomaly detector of
+Nothing is retrained. For each prepared split that already has completed runs (closed-set,
+leave-one-attack-class-out and cross-dataset runs), the saved supervised model and the saved benign-only anomaly detector of
 that same split score its validation and test rows. Fusion thresholds are calibrated on validation only (see
 ``app.models.hybrid.fusion``); the test split is used once, for the reported numbers.
 
@@ -119,7 +119,8 @@ def _splits(store: Store) -> dict[tuple[str, int, str], dict[str, Experiment]]:
 def run_all(store: Store, settings: Settings, log=print, only_dataset: int | None = None) -> list[Experiment]:
     device = "cuda" if _cuda() else "cpu"
     splits = _splits(store)
-    pairs_by_ds = {ds: select_pair(list(m.values())) for (t, ds, _), m in splits.items() if t == "closed_set"}
+    pairs_by_ds = {ds: select_pair(list(m.values())) for (t, ds, _), m in splits.items()
+                   if t == "closed_set" and set(m).intersection(SUPERVISED) and set(m).intersection(ANOMALY)}
     for ds, p in pairs_by_ds.items():
         log(f"dataset {ds}: headline pair chosen on validation = {p[0]} + {p[1]}")
     made = []
@@ -128,16 +129,19 @@ def run_all(store: Store, settings: Settings, log=print, only_dataset: int | Non
             continue
         prep_key, _, test_ds = key.partition("__ds")
         folder = settings.artifacts_dir / "prepared" / prep_key
-        cross_file = next(iter(sorted((settings.artifacts_dir / "cross").glob(f"{prep_key}__ds{test_ds}_*.npz"))), None) if test_ds else None
-        if not (folder / "COMPLETE").exists() or (test_ds and cross_file is None):
+        target = store.dataset(int(test_ds)) if test_ds else None
+        cross_file = settings.artifacts_dir / "cross" / f"{key}_{target.sha256[:8]}.npz" if target else None
+        if not (folder / "COMPLETE").exists() or (test_ds and (cross_file is None or not cross_file.exists())):
             log(f"skip {key}: prepared split not in cache/ (run the experiments on this machine first)")
             continue
         t0 = time.perf_counter()
-        z = np.load(folder / "arrays.npz", allow_pickle=True)
-        Xv, yv, Xt, yt, ct = z["X_val"], z["y_val"].astype(int), z["X_test"], z["y_test"].astype(int), z["cat_test"].astype(str)
-        if cross_file is not None:                       # test on the other dataset (validation stays on the training one)
-            zc = np.load(cross_file, allow_pickle=True)
-            Xt, yt, ct = zc["X"], zc["y"].astype(int), zc["cat"].astype(str)
+        with np.load(folder / "arrays.npz", allow_pickle=True) as z:
+            Xv, yv = z["X_val"], z["y_val"].astype(int)
+            if cross_file is None:
+                Xt, yt, ct = z["X_test"], z["y_test"].astype(int), z["cat_test"].astype(str)
+        if cross_file is not None:  # validation stays on the source dataset
+            with np.load(cross_file, allow_pickle=True) as zc:
+                Xt, yt, ct = zc["X"], zc["y"].astype(int), zc["cat"].astype(str)
         any_e = next(iter(models.values()))
         withheld = list((any_e.config.get("preprocessing") or {}).get("withheld_categories") or [])
         scores, secs = {}, {}
@@ -201,7 +205,7 @@ SUMMARY_VARIANTS = ("supervised_only@0.01", "anomaly_only@0.01", "rule_based@0.0
 def summary(store: Store, dataset_id: int) -> dict | None:
     """Website/README view of one dataset's hybrid records: each variant on the baseline split, averaged over the
     leave-one-attack-out folds, and on the other dataset."""
-    hs = store.experiments(types=("hybrid",), dataset_id=dataset_id)
+    hs = store.experiments(types=("hybrid",), dataset_id=dataset_id, status="completed")
     base = [h for h in hs if h.config.get("base_type") == "closed_set"]
     if not base:
         return None

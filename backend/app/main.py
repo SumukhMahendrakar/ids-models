@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
-from app.api import datasets, experiments, models, preprocessing, site, zeroday
+from app.api import datasets, experiments, models, preprocessing, research, site, zeroday
 from app.core.config import PROJECT_DIR, Settings
 from app.core.store import Store
 from app.core.logging import setup_logging
@@ -86,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(models.router)
     app.include_router(zeroday.router)
     app.include_router(site.router)
+    app.include_router(research.router)
     _serve_frontend(app)
     return app
 

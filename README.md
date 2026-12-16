@@ -56,10 +56,12 @@ though CIC-IDS2017 is the easier dataset when every attack type is known. Full t
 
 - **Watch the live demo**: pick a real connection from the test data (one no model was trained on), and see all 15
   detectors judge it side by side, with each one's score and alarm threshold.
-- **Read the results**: four plain charts (overall score, attacks caught at 1% false alarms, never-seen attacks, other
-  network), and a detailed table you can filter and sort.
+- **Read the results**: five charts covering overall score, recall at 1% false alarms, withheld categories,
+  network transfer and hybrid detection, and a detailed table you can filter and sort.
 - **Run your own experiments** in the Research lab: upload a dataset, pick models, start training, follow it live, and
   run the never-seen-attack and switch-network tests.
+- **Explore the Research lab** to compare hybrid decisions, inspect the paired tree benchmarks and view TreeSHAP
+  explanations. *Reports* downloads recorded results in CSV or PDF for all runs or a single experiment type.
 - **Open the raw results**: every run is a readable JSON file in `results/`, plus one spreadsheet, `results/summary.csv`.
 
 ## Quick start
@@ -177,14 +179,15 @@ so the test distribution stays real. The fitted pipeline is saved next to the mo
 **Tuning.**
 - Classic models: randomised search over the ranges above, 8 candidates × 3-fold stratified CV, scored on F1, on at
   most 100,000 training rows.
-- Deep models (except the autoencoder): 8 random candidates (layer sizes, learning rate, dropout and so on), each
+- Deep models including the autoencoder use 8 random candidates (layer sizes, learning rate, dropout and so on), each
   trained for 3 epochs and scored on a holdout from the training split.
 - The final model is then trained with the best settings: Adam, batch 512, at most 30 epochs of 300,000 rows each,
   early stopping on validation loss (patience 5), learning rate halved on plateaus, gradient clipping 1.0.
 - Deep models train on the GPU when one is available.
 
-**Anomaly detectors** never see an attack label. They learn what benign traffic looks like, and their alarm threshold
-is the 99th percentile of their score on benign validation rows.
+**Anomaly detectors** fit their parameters on benign training rows. The baseline autoencoder search uses
+labelled examples in an internal training holdout to rank candidates by ROC-AUC. The default alarm threshold
+uses the 99th percentile of benign validation scores.
 
 </details>
 
@@ -422,6 +425,32 @@ learned the normal traffic of one network, not of the other.
 Re-run it with `backend\scripts\run_hybrid.py`. It needs the prepared splits in `cache/`, so it works only on the
 machine that trained the models.
 
+The *Hybrid detector* page in the Research lab includes both transfer directions, every withheld category,
+decision counts, batch timings and all model pairs at the headline operating point. The Training monitor
+opens the same detail view for hybrid records.
+
+### Paired closed-set benchmarks (Phase 7)
+
+We repeated XGBoost and LightGBM with seeds 1 through 5 alongside the original seed 42. We chose these
+two models after seeing the original closed-set results. Each led on one dataset, so treat this comparison
+as exploratory. The original 15-model tables and demo still use seed 42. Each pair below shares a test split.
+The sample standard deviation and t-interval describe variation over seeds. Test rows can overlap across seeds.
+
+<!-- results:repeats -->
+| Dataset | Model | Paired seeds | Mean F1 | F1 SD | 95% t-interval | Mean FPR |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| UNSW-NB15 training set | XGBoost | 6 | 0.93864 | 0.00244 | 0.93609 to 0.94121 | 7.9126% |
+| UNSW-NB15 training set | LightGBM | 6 | 0.93833 | 0.00231 | 0.93590 to 0.94076 | 7.9190% |
+| CIC-IDS2017 (all days) | XGBoost | 6 | 0.99642 | 0.00036 | 0.99604 to 0.99680 | 0.1057% |
+| CIC-IDS2017 (all days) | LightGBM | 6 | 0.99645 | 0.00020 | 0.99625 to 0.99666 | 0.1005% |
+<!-- /results:repeats -->
+
+*Benchmarking* includes the individual runs, paired Wilcoxon signed-rank tests and exact McNemar tests.
+Holm adjustment is applied separately to the metric comparisons and to the row-level tests.
+*Explainability* shows native TreeSHAP contributions to raw scores for the two baseline trees, globally,
+by true category and for one example per category. The saved test sample caps rows per category.
+Feature attribution describes model behaviour and cannot establish cause.
+
 ### Design choices
 
 Apart from the hybrid's ablation above, no ablation study has been run yet. These choices shape every result, and each is a setting that can be changed in
@@ -521,7 +550,9 @@ ids-models/
 │   │   └── api/                  HTTP endpoints (datasets, experiments, zeroday, site)
 │   ├── scripts/
 │   │   ├── reproduce.py          rebuilds the datasets and queues every experiment (--seeds for repeats)
-│   │   ├── run_hybrid.py         evaluates the hybrid on every split (no retraining)
+│   │   ├── run_hybrid.py         evaluates the hybrid on seed 42 splits (no retraining)
+│   │   ├── paired_tests.py       verifies paired predictions and saves McNemar tests
+│   │   ├── tree_explanations.py  computes TreeSHAP from the committed demo samples
 │   │   └── readme_results.py     writes the result tables of this README from results/
 │   └── tests/                    pytest suite
 ├── frontend/                     React + TypeScript site; dist/ is the committed build
@@ -551,20 +582,31 @@ ids-models/
 
    The script checks that the files are byte-identical to the ones used here, and queues the five batches in
    `docs/experiments/`. Add `--only 1,3` to queue only some of them. Follow the runs in *Research lab → Training monitor*.
-4. When the runs are done, rewrite this README's tables from the new results:
+4. Once training finishes, stop the server. From the repository root with the backend environment activated,
+   the following commands regenerate the hybrid analyses, run the extra seeds and rebuild the derived results.
+   The repeat command adds new run records each time. The hybrid script replaces matching hybrid records.
+   Use only trusted local model artifacts. McNemar tests require the full prepared splits.
+
+   ```bash
+   python backend/scripts/run_hybrid.py
+   python backend/scripts/reproduce.py --local --only 1,2 --models xgboost,lightgbm --seeds 1,2,3,4,5
+   python backend/scripts/paired_tests.py
+   python backend/scripts/tree_explanations.py
+   ```
+5. Regenerate the README tables from the new results.
 
    ```bash
    backend\.venv\Scripts\python backend\scripts\readme_results.py     # Windows
    backend/.venv/bin/python backend/scripts/readme_results.py         # macOS / Linux
    ```
 
-Recorded compute time of the runs behind this page (fitting, tuning and scoring; data preparation is not included):
+Elapsed worker time includes data preparation or cache reads, fitting, tuning and scoring.
 
 <!-- results:runtimes -->
 | Experiment | Trained on | Runs | Recorded compute time (min) |
 | :--- | :--- | ---: | ---: |
-| Baseline (all models) | CIC-IDS2017 (all days) | 15 | 15.9 |
-| Baseline (all models) | UNSW-NB15 training set | 15 | 8.1 |
+| Closed set including repeats | CIC-IDS2017 (all days) | 25 | 25.5 |
+| Closed set including repeats | UNSW-NB15 training set | 25 | 13.8 |
 | Leave-one-attack-out | CIC-IDS2017 (all days) | 56 | 19.2 |
 | Leave-one-attack-out | UNSW-NB15 training set | 72 | 5.7 |
 | Cross-dataset | CIC-IDS2017 (all days) | 8 | 1.5 |
@@ -615,7 +657,7 @@ cd backend
 .venv/bin/python -m pytest -q            # macOS / Linux
 ```
 
-204 tests on small synthetic datasets with the real column layouts (about 1.5 minutes). They cover:
+The backend tests use synthetic data and isolated result folders. They cover
 - ingestion and validation;
 - label mapping;
 - leakage-safe preprocessing, including that hidden attack rows never reach training;
@@ -625,11 +667,12 @@ cd backend
 - the file store;
 - the HTTP API;
 - the website backend: the demo against stored records, edge cases, the read-only mode, and a fresh clone without `cache/`;
-- the hybrid: its decision states, that calibration keeps validation false alarms within budget, and that it never reads the test split.
+- hybrid decision states, source-only calibration, transfer caches, batch timing and CSV updates.
+- paired statistics, attribution record IDs and PDF and CSV results exports.
 
 ### Tech stack
 
-- **Backend:** Python 3, FastAPI, scikit-learn, XGBoost, LightGBM, PyTorch, pandas, NumPy, PyArrow.
+- **Backend:** Python 3, FastAPI, scikit-learn, XGBoost, LightGBM, PyTorch, pandas, NumPy, PyArrow, SciPy, ReportLab.
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Recharts; IBM Plex fonts, bundled so the site works offline.
 - **Storage:** plain JSON, CSV and model files; no database.
 
@@ -641,9 +684,9 @@ cd backend
   Combinations of hidden types have not been tested.
 - **Few shared features across datasets.** The cross-dataset test only has 13 shared measurements, which limits every
   model; richer feature alignment is future work.
-- **One seed.** Results come from one seed and one machine. There are no repeated runs or significance tests yet
-  (planned in Phase 7, together with explanations of individual decisions).
-- **Planned phases.** Generated reports (Phase 8).
+- **Repeat coverage.** Only the two closed-set boosted trees have repeat runs. LOACO, transfer and hybrid
+  comparisons still use a single seed. No independent deployment dataset was collected.
+- **Reports.** The Lab generates results exports. The full submission report awaits its required section list.
 
 ### References
 

@@ -14,7 +14,7 @@ if [ ! -x "$VENV/bin/python" ]; then
   "$PY" -m venv "$VENV"
 fi
 
-if [ ! -f "$VENV/.installed" ]; then
+if [ ! -f "$VENV/.installed" ] || [ backend/requirements.txt -nt "$VENV/.installed" ]; then
   echo "[setup] Installing requirements (a few minutes, first run only)..."
   "$VENV/bin/python" -m pip install --upgrade pip >/dev/null
   "$VENV/bin/python" -m pip install -r backend/requirements.txt

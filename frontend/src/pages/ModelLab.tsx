@@ -100,7 +100,7 @@ export default function ModelLab({ draft, setDraft }: { draft: Draft; setDraft: 
       {cat.anomaly && cat.anomaly.length > 0 && (
         <section className="mt-8">
           <h2 className="font-display text-xl font-bold">Anomaly detectors ({nAnom} selected)</h2>
-          <p className="text-sm text-muted mt-1 max-w-2xl">Trained on benign traffic only and never shown an attack label, so they can flag attacks no model has seen. Their alarm threshold is set so that about 1% of benign validation flows are flagged. Binary task only.</p>
+          <p className="text-sm text-muted mt-1 max-w-2xl">These detectors learn from benign training rows and flag unusual flows. Their alarm threshold is set so that about 1% of benign validation flows are flagged. Binary task only.</p>
           <AlgoList algos={cat.anomaly} draft={draft} toggle={toggle} setParam={setParam} />
         </section>
       )}

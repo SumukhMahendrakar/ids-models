@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, api3, fmtInt, type Catalog, type DatasetSummary, type Estimate } from "../api";
 import type { Draft } from "../App";
 
-const TYPES = [["closed_set", "Closed-set evaluation", true, ""], ["loaco", "Leave-one-attack-class-out", false, "in the Zero-day lab"], ["cross", "Cross-dataset evaluation", false, "in the Zero-day lab"], ["hybrid", "Hybrid model evaluation", false, "Phase 6"], ["ablation", "Ablation study", false, "Phase 6"]] as const;
+const TYPES = [["closed_set", "Closed-set evaluation", true, ""], ["loaco", "Leave-one-attack-class-out", false, "in the Zero-day lab"], ["cross", "Cross-dataset evaluation", false, "in the Zero-day lab"]] as const;
 
 export default function ExperimentConfig({ draft }: { draft: Draft }) {
   const [cat, setCat] = useState<Catalog | null>(null);
@@ -57,7 +57,7 @@ export default function ExperimentConfig({ draft }: { draft: Draft }) {
 
       <section className="mt-6">
         <h2 className="font-display text-xl font-bold">Experiment type</h2>
-        <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">{TYPES.map(([k, l, on, ph]) => <label key={k} className={on ? "" : "text-muted"}><input type="radio" checked={on} disabled={!on} readOnly className="mr-1.5" />{l}{ph && <span className="text-xs"> ({ph})</span>}</label>)}</div>
+        <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">{TYPES.map(([k, l, on, ph]) => <label key={k} className={on ? "" : "text-muted"}><input type="radio" checked={on} disabled={!on} readOnly className="mr-1.5" />{l}{ph && <span className="text-xs"> ({ph})</span>}</label>)}<a href="#hybrid" className="underline text-signal">Hybrid evaluation and ablations</a></div>
       </section>
 
       <section className="mt-6 grid sm:grid-cols-3 gap-4">

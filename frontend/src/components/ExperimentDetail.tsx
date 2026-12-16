@@ -1,3 +1,4 @@
+import { HybridDetail } from "../pages/HybridLab";
 import { useEffect, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from "recharts";
 import { ACTIVE, api3, fmtInt, pctF, secs, type EpochMetrics, type ExperimentDetail, type LogLine } from "../api";
@@ -87,6 +88,8 @@ export default function Detail({ id, onChanged }: { id: string; onChanged: () =>
   if (err) return <p role="alert" className="text-danger">{err}</p>;
   if (!e) return <p className="text-muted">Loading…</p>;
 
+  if (e.type === "hybrid") return <div className="space-y-4"><h2 className="font-semibold">{e.name} · seed {e.seed}</h2>
+    <HybridDetail key={e.id} e={e} /></div>;
   const active = ACTIVE.includes(e.status);
   const isDeep = e.family === "deep";
   const live = lines.filter((l) => l.epoch_metrics).map((l) => l.epoch_metrics as EpochMetrics);

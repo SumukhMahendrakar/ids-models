@@ -54,7 +54,7 @@ export default function TrainingMonitor() {
   return (
     <div className="max-w-6xl">
       <h1 className="font-display text-3xl font-bold">Training Monitor</h1>
-      <p className="mt-2 text-muted max-w-2xl">Experiments run in the background, so you can leave this page. Progress, logs and results are stored in the database and survive a server restart. Cancelling stops at the next safe point; a single model fit that is already running finishes first.</p>
+      <p className="mt-2 text-muted max-w-2xl">Experiments run in the background, so you can leave this page. Progress, logs and results are saved in the project folder and survive a server restart. Cancelling stops at the next safe point; a single model fit that is already running finishes first.</p>
       {err && <p role="alert" className="text-danger mt-2 text-sm">{err}</p>}
 
       {rows && rows.length === 0 && <p className="mt-6 text-muted">No experiments yet. Pick models in the <a href="#lab" className="underline">Model Laboratory</a>, then configure and run them.</p>}
@@ -76,7 +76,7 @@ export default function TrainingMonitor() {
       {done.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold">Initial benchmark</h2>
-          <p className="text-sm text-muted max-w-2xl">Completed experiments side by side. Click a column to sort. Compare like with like: check the task and the row counts in each experiment before drawing conclusions. Statistical significance testing arrives in Phase 7.</p>
+          <p className="text-sm text-muted max-w-2xl">Completed experiments side by side. Click a column to sort. Compare like with like: check the task and the row counts in each experiment before drawing conclusions. <a href="#benchmark" className="underline text-signal">Compare paired runs by seed</a>.</p>
           <div className="overflow-x-auto mt-2"><table className="w-full text-sm">
             <thead><tr className="text-left text-muted border-b border-rule"><th className="py-1.5 font-medium">Model</th><th className="font-medium">Task</th>{th("f1", "F1")}{th("fpr", "FPR")}{th("tpr1", "TPR @1% FPR")}{th("tpr01", "TPR @0.1% FPR")}{th("train", "Train")}{th("lat", "ms/sample")}{th("size", "Size MB")}<th className="font-medium text-right px-1">Epochs</th></tr></thead>
             <tbody>{done.map((r) => (<tr key={r.id} onClick={() => setSel(r.id)} className="border-b border-rule cursor-pointer hover:bg-paper">

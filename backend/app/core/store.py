@@ -17,6 +17,7 @@ import io
 import json
 import os
 import threading
+import time
 import uuid
 from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timezone
@@ -55,7 +56,7 @@ class Dataset:
 @dataclass
 class Experiment:
     name: str = ""
-    experiment_type: str = "closed_set"   # closed_set | loaco | cross_dataset
+    experiment_type: str = "closed_set"   # closed_set | loaco | cross_dataset | hybrid
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     status: str = "queued"
     dataset_id: int | None = None
@@ -157,7 +158,15 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")
         tmp.write_text(text, encoding="utf-8")
-        os.replace(tmp, path)
+        # Windows readers (including the read-only viewer) can briefly block replacement.
+        for attempt in range(6):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 5:
+                    raise
+                time.sleep(0.02 * 2**attempt)
 
     def _save_ds(self, d: Dataset) -> None:
         self._write(self.root / "datasets" / f"{d.id}.json", json.dumps(self._to_json(d, _DS_KEYS), indent=1, default=str))
@@ -217,6 +226,9 @@ class Store:
         with self._lock:
             self._exp[e.id] = e
             self._save_exp(e)
+            # Hybrid evaluations are inserted complete, without a later status transition.
+            if e.status == "completed":
+                self.export_summary()
         return e
 
     def update_experiment(self, exp_id: str, **changes) -> None:

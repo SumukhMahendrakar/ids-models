@@ -8,25 +8,25 @@
     override);
   - the two ablation baselines (supervised alone, anomaly alone);
   - validation-only calibration for a false-alarm budget.
-- `backend/app/experiments/hybrid.py` evaluates the hybrid on every completed split, without retraining. Splits
-  covered: the baseline split of each dataset and every leave-one-attack-out fold.
+- `backend/app/experiments/hybrid.py` evaluates the hybrid on completed seed 42 splits without retraining. Splits
+  covered: the baseline split of each dataset, every leave-one-attack-out fold and both transfer directions.
   - **Headline pair:** chosen per dataset from closed-set *validation* metrics: the supervised model with the best F1
     (XGBoost on UNSW-NB15, LightGBM on CIC-IDS2017) and the anomaly detector with the best ROC-AUC (the autoencoder
     on both).
   - **All pairs evaluated:** all 15 pairs (5 supervised × 3 anomaly detectors) are scored and stored in `pairs`.
-  - **Records:** one record of type `hybrid` per split (18 in all), holding every variant, its test metrics, its
+  - **Records:** one record of type `hybrid` per split (20 in all), holding every variant, its test metrics, its
     unseen-attack block and the count of each decision state per true category.
   - **Variants:**
     - each strategy uncalibrated (each component keeps its own threshold);
     - each strategy calibrated at 1% and at 0.1% false alarms;
     - the same for the two ablation baselines.
-- `backend/scripts/run_hybrid.py` runs it all (UNSW-NB15 about 25 s, CIC-IDS2017 about 100 s on the training laptop).
-  It needs `cache/prepared`, so it only runs on the machine that trained.
+- `backend/scripts/run_hybrid.py` runs it all.
+  Rebuilding needs the prepared source splits and cached target arrays from training.
 - README: a new section "The hybrid detector (Phase 6)" with two generated tables (`hybrid_unsw`, `hybrid_cic` in
   `readme_results.py`).
 - `backend/tests/test_hybrid.py` adds 16 tests: decision states, the budget kept on validation for every strategy and
   both budgets, the hybrid catching a synthetic unseen class that the supervised model misses, and a leakage test
-  (a corrupted test split leaves every calibrated parameter unchanged). The suite has 204 passing tests.
+  (a corrupted test split leaves every calibrated parameter unchanged).
 
 ## Design decisions
 
@@ -47,10 +47,20 @@
 The honest conclusion is that the hybrid helps where the anomaly detector separates new attacks from normal traffic,
 and not otherwise.
 
-## Not done (next steps)
+## Completion checks
 
-- **Cross-dataset hybrid:** needs the cross-dataset test arrays, which are built in `experiments/cross_dataset.py`
-  rather than cached.
-- **Hybrid Lab page** on the website, plus an API endpoint. The records are already served by `/api/experiments`, but
-  the Lab's experiment detail view has not been checked with `hybrid` records.
-- **Hybrid inference latency.**
+Both cross-dataset directions and all batch timings were already present in the saved records on v2.
+The evaluation uses seed 42, source validation for thresholds and the target matrix in the source feature
+space for scoring. The cache lookup now uses the target ID and hash prefix. A regression test places a
+stale target cache alongside the correct one and checks the selected row count and calibration parameters.
+The two transfer directions still perform poorly. See the generated README tables for the scores.
+
+Open **Research lab → Hybrid detector** to select a training dataset and split. Choose a validation budget
+or uncalibrated decisions. Select a strategy to see decision counts and open the pair table to inspect all
+15 combinations at the headline setting. Latency is a whole-batch measurement of scoring and fusion.
+The Training monitor uses the same view. Reproduction through a single-model endpoint returns HTTP 409
+because a hybrid evaluation uses two existing model artifacts.
+
+The missing CIC-IDS2017 Botnet record was already present in JSON. Inserting a completed record used to
+skip CSV refresh until the next completion or deletion. The store now refreshes immediately on insertion.
+The archive includes one row for d4fdf5ad-99f4-421e-ac1a-2dd7de75eb1f, with the original metrics.

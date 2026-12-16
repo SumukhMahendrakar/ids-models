@@ -11,7 +11,10 @@ import ModelLab from "./pages/ModelLab";
 import ExperimentConfig from "./pages/ExperimentConfig";
 import TrainingMonitor from "./pages/TrainingMonitor";
 import ZeroDayLab from "./pages/ZeroDayLab";
-import Upcoming from "./pages/Upcoming";
+import HybridLab from "./pages/HybridLab";
+import Benchmark from "./pages/Benchmark";
+import Explainability from "./pages/Explainability";
+import Reports from "./pages/Reports";
 import { ErrorBoundary } from "./components/ui";
 import type { PreprocessConfig } from "./api";
 
@@ -39,10 +42,11 @@ export const LAB = [
   { id: "monitor", label: "Training monitor", phase: 3 },
   { id: "zeroday", label: "Zero-day lab", phase: 5 },
   { id: "hybrid", label: "Hybrid detector", phase: 6 },
+  { id: "benchmark", label: "Benchmarking", phase: 7 },
   { id: "explain", label: "Explainability", phase: 7 },
   { id: "reports", label: "Reports", phase: 8 },
 ];
-const CURRENT_PHASE = 5;
+
 
 const useRoute = () => {
   const read = () => location.hash.replace(/^#\/?/, "") || "home";
@@ -62,6 +66,12 @@ export default function App() {
   const [draft, setDraft] = useState<Draft>(DEFAULT_DRAFT);
   const inLab = LAB.some((l) => l.id === route);
   const page = SITE.some((s) => s.id === route) || inLab ? route : "home";
+  useEffect(() => {
+    const active = document.querySelector<HTMLElement>('nav[aria-label="Research lab"] a[aria-current]');
+    if (active && active.offsetLeft + active.offsetWidth > window.innerWidth) {
+      active.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+  }, [page]);
   useEffect(() => { document.title = `${TITLES[page]} · IDS Research Platform`; }, [page]);
 
   return (
@@ -97,12 +107,12 @@ export default function App() {
             <p className="eyebrow px-3 mb-2">Research lab</p>
             <ul className="flex md:flex-col gap-1 overflow-x-auto text-sm">
               {LAB.map((n) => {
-                const ready = n.phase <= CURRENT_PHASE, active = n.id === page;
+                const active = n.id === page;
                 return (
                   <li key={n.id}>
                     <a href={`#${n.id}`} aria-current={active ? "page" : undefined}
                        className={`flex justify-between gap-3 whitespace-nowrap px-3 py-2 rounded-md ${active ? "bg-paper border border-rule font-medium" : "text-muted hover:text-ink hover:bg-faint"}`}>
-                      <span>{n.label}</span>{!ready && <span className="text-xs num">Phase {n.phase}</span>}
+                      <span>{n.label}</span>
                     </a>
                   </li>
                 );
@@ -116,7 +126,10 @@ export default function App() {
                 : page === "config" ? <ExperimentConfig draft={draft} />
                 : page === "monitor" ? <TrainingMonitor />
                 : page === "zeroday" ? <ZeroDayLab />
-                : <Upcoming title={TITLES[page]} phase={LAB.find((l) => l.id === page)!.phase} />}
+                : page === "hybrid" ? <HybridLab />
+                : page === "benchmark" ? <Benchmark />
+                : page === "explain" ? <Explainability />
+                : <Reports />}
             </ErrorBoundary>
           </main>
         </div>

@@ -58,7 +58,7 @@ export default function Results() {
 
       <Card>
         <SectionTitle title="5. Our hybrid detector" note={d.hybrid ? <>A supervised model ({short(d.hybrid.supervised)}) and a detector trained only on normal traffic ({short(d.hybrid.anomaly)}) vote together. Every bar has the same 1% false-alarm budget, set on validation data. Hidden attack types, averaged over {d.hybrid.n_folds} runs.</> : undefined} />
-        {d.hybrid ? <HybridChart h={d.hybrid} /> : <Empty>The hybrid has not been evaluated on this dataset yet.</Empty>}
+        {d.hybrid ? <><HybridChart h={d.hybrid} /><a href="#hybrid" className="inline-block mt-4 text-signal underline">Explore individual splits, thresholds and batch timings</a></> : <Empty>The hybrid has not been evaluated on this dataset yet.</Empty>}
       </Card>
     </div>
   );

@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T15:42:00+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T15:42:00+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T15:42:19+00:00", "level": "INFO", "msg": "prepared data built and cached: train 574,338, val 82,049, test 164,097"}
+{"ts": "2026-12-16T15:42:55+00:00", "level": "INFO", "msg": "XGBoost: best params {'colsample_bytree': 0.7037009787629862, 'learning_rate': 0.07802296527690196, 'max_depth': 9, 'n_estimators': 206, 'subsample': 0.8772551673251985} (cv f1=0.9942)"}
+{"ts": "2026-12-16T15:43:04+00:00", "level": "INFO", "msg": "XGBoost: fit in 8.7s, peak RSS 3059 MB"}
+{"ts": "2026-12-16T15:43:05+00:00", "level": "INFO", "msg": "test: F1=0.9963 FPR=0.1152% TPR=0.9993"}
+{"ts": "2026-12-16T15:43:05+00:00", "level": "INFO", "msg": "experiment completed in 64.7s"}

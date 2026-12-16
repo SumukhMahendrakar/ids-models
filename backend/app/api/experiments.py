@@ -133,7 +133,7 @@ def dashboard_summary(db: Store = Depends(get_store)):
     recent = db.experiments(order="updated", limit=8)
     return {
         "datasets_loaded": len(db.datasets()),
-        "models_trained": len({e.model_name for e in done if e.model_name}),
+        "models_trained": len({e.model_name for e in done if e.model_name and e.experiment_type != "hybrid"}),
         "experiments_completed": len(done),
         "experiments_total": len(db.experiments()),
         "experiments_running": len(db.experiments(status=em.ACTIVE)),
@@ -195,10 +195,13 @@ def reproduce(experiment_id: str, request: Request, db: Store = Depends(get_stor
     e = db.experiment(experiment_id)
     if not e:
         raise HTTPException(404, "Experiment not found")
+    if e.experiment_type == "hybrid":
+        raise HTTPException(409, "Hybrid evaluations reuse saved models. Use scripts/run_hybrid.py with the prepared splits.")
     cfg = json.loads(json.dumps(e.config))
     pre = PreprocessingConfig(**cfg["preprocessing"])
     run = _parse_run(e.family, cfg["run"])
-    run.tuning.use_cache = False
+    if e.family != "anomaly":
+        run.tuning.use_cache = False
     cfg["run"] = run.model_dump()
     new = em.create_experiment(db, name=f"{e.name} (reproduction)", experiment_type=e.experiment_type, dataset_id=cfg["dataset_id"],
                                model=e.model_name or run.model, seed=e.seed or pre.seed, config=cfg, family=e.family or "traditional", parent_id=e.id)

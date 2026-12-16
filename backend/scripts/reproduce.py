@@ -3,9 +3,12 @@
     1. start the platform:       run.bat   (or ./run.sh)
     2. in a second terminal:     python backend/scripts/reproduce.py [--raw datasets/raw] [--only 1,3]
 
+Alternatively, with the server stopped, use the backend environment to run a subset and wait for completion:
+    python backend/scripts/reproduce.py --local --only 1,2 --models xgboost,lightgbm --seeds 1,2,3,4,5
+
 It registers the two datasets (byte-identical to the originals: the SHA-256 is checked) and queues the batches in
 docs/experiments/ in order. The batches then run one after another in the platform; follow them in Research lab ->
-Training monitor. Already registered datasets are reused, so the script is safe to run twice (but it queues the
+Training monitor. Missing CSVs are restored by hash. Available registered datasets are reused, so the script is safe to run twice (but it queues the
 batches again each time).
 """
 from __future__ import annotations
@@ -14,6 +17,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 
 import httpx
@@ -74,7 +78,7 @@ def source_file(key: str, raw: Path) -> Path:
 def ensure_dataset(c: httpx.Client, key: str, raw: Path) -> int:
     spec = DATASETS[key]
     for d in c.get("/api/datasets").json():
-        if d["sha256"] == spec["sha256"]:
+        if d["sha256"] == spec["sha256"] and d.get("file_available", True):
             print(f"  {spec['name']}: already registered (id {d['id']})")
             return d["id"]
     path = source_file(key, raw)
@@ -95,13 +99,30 @@ def main() -> None:
     ap.add_argument("--raw", type=Path, default=ROOT / "datasets" / "raw", help="folder with the raw CSVs")
     ap.add_argument("--only", help="comma-separated batch numbers from docs/experiments, e.g. 1,3")
     ap.add_argument("--seeds", help="comma-separated seeds to queue instead of each batch's own (Phase 7 repeats), e.g. 1,2,3,4")
+    ap.add_argument("--models", help="comma-separated subset of the models in each selected batch")
+    ap.add_argument("--local", action="store_true", help="run in this process and wait for completion (stop the server first)")
     a = ap.parse_args()
 
     batches = sorted((ROOT / "docs" / "experiments").glob("*.json"))
     if a.only:
         keep = {s.strip() for s in a.only.split(",")}
         batches = [b for b in batches if b.name.split("_", 1)[0] in keep]
-    with httpx.Client(base_url=a.api, timeout=120) as c:
+    if not batches:
+        sys.exit("No batches selected")
+    models = list(dict.fromkeys(k.strip() for k in a.models.split(","))) if a.models is not None else None
+    if models:
+        for b in batches:
+            bad = set(models) - set(json.loads(b.read_text())["models"])
+            if bad:
+                sys.exit(f"{b.name}: models absent from this batch: {sorted(bad)}")
+    if a.local:
+        sys.path.insert(0, str(ROOT / "backend"))
+        from fastapi.testclient import TestClient
+        from app.main import create_app
+        client = TestClient(create_app())
+    else:
+        client = httpx.Client(base_url=a.api, timeout=120)
+    with client as c:
         try:
             c.get("/api/health").raise_for_status()
         except httpx.HTTPError:
@@ -112,10 +133,12 @@ def main() -> None:
         needed = {json.loads(b.read_text())[k] for b in batches for k in ("dataset", "test_dataset") if k in json.loads(b.read_text())}
         ids = {k: ensure_dataset(c, k, a.raw) for k in ("unsw", "cic") if k in needed}
         print("Batches")
-        seeds = [int(s) for s in a.seeds.split(",")] if a.seeds else [None]
+        seeds = list(dict.fromkeys(int(s) for s in a.seeds.split(","))) if a.seeds else [None]
         for seed in seeds:
             for b in batches:
                 spec = json.loads(b.read_text())
+                if models:
+                    spec["models"] = models
                 kind = spec.pop("kind")
                 spec["dataset_id"] = ids[spec.pop("dataset")]
                 if "test_dataset" in spec:
@@ -129,7 +152,22 @@ def main() -> None:
                 body = r.json()
                 n = len(body["experiments"] if isinstance(body, dict) else body)
                 print(f"  {b.name}" + (f" seed {seed}" if seed is not None else "") + f": {n} runs queued")
-    print("Done. Follow progress in Research lab -> Training monitor; results appear under results/.")
+                if a.local:
+                    pending = {row["id"] for row in (body["experiments"] if isinstance(body, dict) else body)}
+                    errors = []
+                    while pending:
+                        time.sleep(2)
+                        for eid in list(pending):
+                            run = c.app.state.store.experiment(eid)
+                            if run.status in ("running", "queued"):
+                                continue
+                            pending.remove(eid)
+                            print(f"    {run.model_name}: {run.status} ({eid})", flush=True)
+                            if run.status != "completed":
+                                errors.append(run.error or run.status)
+                    if errors:
+                        sys.exit(str(errors))
+    print("Results are in results/." if a.local else "Follow progress in Research lab > Training monitor.")
 
 
 if __name__ == "__main__":

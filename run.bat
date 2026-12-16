@@ -13,7 +13,10 @@ if not exist "%VENV%\Scripts\python.exe" (
 )
 
 :check
-if exist "%VENV%\.installed" goto :run
+if exist "%VENV%\.installed" (
+  "%VENV%\Scripts\python.exe" -c "import os, sys; sys.exit(os.path.getmtime('backend/requirements.txt') > os.path.getmtime('backend/.venv/.installed'))"
+  if not errorlevel 1 goto :run
+)
 echo [setup] Installing requirements (a few minutes, first run only)...
 "%VENV%\Scripts\python.exe" -m pip install --upgrade pip >nul
 "%VENV%\Scripts\python.exe" -m pip install -r backend\requirements.txt || (echo Installing the requirements failed; see the messages above. & exit /b 1)

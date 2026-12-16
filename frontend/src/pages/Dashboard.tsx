@@ -7,7 +7,7 @@ const PHASES = [
   "Seven traditional ML models, tuning, persistence",
   "Six deep-learning architectures",
   "Anomaly detectors and leave-one-attack-class-out evaluation",
-  "Hybrid supervised–unsupervised framework and fixed-FPR calibration",
+  "Hybrid detection, calibration and transfer evaluation",
   "Statistics, SHAP explainability, computational benchmarking",
   "Integrated reports (PDF/CSV) and end-to-end validation",
 ];
@@ -67,9 +67,9 @@ export default function Dashboard() {
           <h2 className="font-display text-xl font-bold">Build roadmap</h2>
           <ol className="mt-2 border-l-2 border-rule">
             {PHASES.map((p, i) => (
-              <li key={p} className={`relative pl-5 py-2 text-sm ${i <= 4 ? "" : "text-muted"}`}>
-                <span className={`absolute -left-[7px] top-3.5 h-3 w-3 rounded-full ${i <= 4 ? "bg-signal" : "bg-ground border-2 border-rule"}`} />
-                <span className="num font-medium">Phase {i + 1}.</span> {p}{i === 4 && <span className="ml-2 text-signal font-medium">current</span>}
+              <li key={p} className={`relative pl-5 py-2 text-sm ${i <= 5 ? "" : "text-muted"}`}>
+                <span className={`absolute -left-[7px] top-3.5 h-3 w-3 rounded-full ${i <= 5 ? "bg-signal" : "bg-ground border-2 border-rule"}`} />
+                <span className="num font-medium">Phase {i + 1}.</span> {p}{i >= 6 && <span className="ml-2 text-signal font-medium">in progress</span>}
               </li>
             ))}
           </ol>

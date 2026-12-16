@@ -22,6 +22,7 @@ def _summary(d: Dataset) -> dict:
     p = d.profile()
     return {
         "id": d.id, "name": d.name, "version": d.version, "source": d.source, "description": d.description,
+        "file_available": Path(d.stored_path).is_file(),
         "original_filename": d.original_filename, "sha256": d.sha256, "size_bytes": d.size_bytes,
         "n_rows": d.n_rows, "n_cols": d.n_cols, "label_column": d.label_column,
         "binary_column": p.get("binary_column"), "status": d.status,
@@ -50,6 +51,8 @@ def upload_dataset(
     db: Store = Depends(get_store),
     settings: Settings = Depends(get_settings),
 ):
+    # A clone includes dataset metadata but omits data/. Check before save_stream restores the same path.
+    missing = {d.id for d in db.datasets() if not Path(d.stored_path).is_file()}
     try:
         path, digest, size = save_stream(file.file, file.filename or "upload.csv", settings.datasets_dir,
                                          settings.max_upload_mb * 1024 * 1024)
@@ -57,6 +60,11 @@ def upload_dataset(
         raise HTTPException(422, str(e)) from e
 
     existing = db.dataset_by_sha(digest)
+    if existing and existing.id in missing:
+        if Path(existing.stored_path) != path:
+            existing.stored_path = str(path)
+            db.save_dataset(existing)
+        return {**_summary(existing), "warnings": existing.profile().get("warnings", [])}
     if existing:
         raise HTTPException(409, f"This exact file is already registered as '{existing.name}' v{existing.version} (id {existing.id})")
 

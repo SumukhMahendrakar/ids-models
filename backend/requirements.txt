@@ -13,4 +13,5 @@ xgboost>=2.0
 lightgbm>=4.0
 pyarrow>=14.0
 psutil>=5.9
+reportlab>=4.2,<5
 torch>=2.2   # install the build for your hardware (CPU or CUDA): https://pytorch.org/get-started/locally/

@@ -4,14 +4,13 @@ Read this first if you are picking up the project (person or AI agent). It is up
 **Last updated** line says when. The history of *why* things are the way they are is in [DEVLOG.md](DEVLOG.md); the
 user-facing description is in [../README.md](../README.md).
 
-**Last updated:** 2026-12-16, after Phase 6 (hybrid detector evaluated on all baseline and LOACO splits).
+**Last updated:** 2026-12-16, Phase 6 closed, approved Phase 7 tree repeats complete and Phase 8 exports available.
 
 ## 1. Ground rules (do not break these)
 
 - **Work only on the `v2` branch of `SumukhMahendrakar/ids-models`.** `main` is a frozen backup of the original work.
   Never commit to `main`, never push to it, never open or merge a pull request into it. `v2` is the final project.
-- On `v2` the platform is the whole repository (moved from `` to the root at the owners' request); the
-  original code is kept only on `main`.
+- The platform occupies the root of `v2`. The original code stays on `main`.
 - **No invented numbers.** Every number in the UI, the README and reports comes from `results/` or is computed live. If
   a value is missing, show a dash or say so; never estimate. README tables are generated
   (`backend/scripts/readme_results.py`), never typed by hand, and never rounded in a model's favour.
@@ -32,18 +31,18 @@ user-facing description is in [../README.md](../README.md).
 | 4 | 6 deep architectures (incl. autoencoder), checkpoints | done |
 | 5 | Anomaly detectors, leave-one-attack-out (LOACO), cross-dataset, Zero-day lab | done |
 | — | Presentation site (Home, Live demo, How it works, Results, Detailed results, About), one-command run, README | done |
-| 6 | Hybrid detector, fusion, calibration, ablation | done (see `PHASE_6.md`); cross-dataset hybrid and a website page still open |
-| 7 | Repeated seeds and statistics, SHAP explanations, benchmarking page | **next, not started** |
-| 8 | Integration, PDF and CSV reports, final validation | not started |
+| 6 | Hybrid detector, fusion, calibration, ablation | done including transfer, batch timings, Hybrid Lab and monitor |
+| 7 | Repeated seeds and statistics, SHAP explanations, benchmarking page | in progress, see [PHASE_7.md](PHASE_7.md) |
+| 8 | Integration, PDF and CSV reports, final validation | results exports ready, see [PHASE_8.md](PHASE_8.md) |
 
-**Experiments:** 174 completed runs, none failed, all committed in `results/`:
-- baselines: 15 models on UNSW-NB15 and on CIC-IDS2017;
-- LOACO: 8 models × 9 attack types (UNSW-NB15) and × 7 attack types (CIC-IDS2017);
-- cross-dataset: 8 models in both directions.
+**Archive** — 214 completed records. All 214 IDs occur once in results/summary.csv.
 
-Plus 18 `hybrid` records (one per split; `scripts/run_hybrid.py`, no retraining). The batches are in `docs/experiments/`. For the numbers, read the README tables or `results/summary.csv`.
-
-**Tests:** 204 passing (`cd backend && .venv\Scripts\python -m pytest -q`, about 1.5 minutes).
+- 194 trained runs include 30 original closed-set runs, 20 additional closed-set runs, 128 LOACO folds
+  (8 models on 9 UNSW and 7 CIC categories) and 16 cross-dataset runs.
+- 20 hybrid evaluations reuse existing artifacts. These include 2 closed-set splits, 16 LOACO folds and
+  both transfer directions. The CIC Botnet record d4fdf5ad is present in both CSV and JSON.
+- The baseline and hybrid tables still use seed 42. The repeat study uses seeds 1, 2, 3, 4, 5 and 42.
+- All 216 backend tests passed on Windows. The production site build includes the new Lab pages.
 
 ## 3. Project map
 
@@ -68,10 +67,12 @@ Plus 18 `hybrid` records (one per split; `scripts/run_hybrid.py`, no retraining)
 - **Frontend:** `frontend/src/pages/*.tsx` (one file per page); all API calls in `src/api.ts`. The built site is
   committed in `frontend/dist`, so **rebuild it (`npm run build`) after any frontend change**.
 
-Baseline configuration used for all results:
+Original baseline configuration
 - binary task, seed 42, stratified 70/10/20 split;
 - standard scaler, class weights, no feature selection;
-- random-search tuning: 8 candidates, 3-fold CV, at most 100k rows; for deep models, 3 trial epochs;
+- random search with 8 candidates and up to 100k rows. Traditional models use 3-fold CV. Deep models
+  use 3 trial epochs and a training holdout. The baseline autoencoder fits benign rows and uses labelled
+  holdout ROC-AUC for selection. Isolation Forest and One-Class SVM skip tuning.
 - CIC-IDS2017 limited to a 1,000,000-row class-aware budget;
 - LOACO and cross-dataset runs are untuned;
 - Heartbleed (11 rows) is excluded from LOACO.
@@ -93,40 +94,40 @@ Baseline configuration used for all results:
 - After new runs, regenerate the README tables (`backend/scripts/readme_results.py`; `--check` exits 1 if they are out
   of date) and commit `results/` together with them.
 
-## 5. Phase 6 (done) and what is left of it
+## 5. Phase 6 completion
 
-See `PHASE_6.md`. In short:
-- the hybrid is a supervised model plus the autoencoder;
-- four fusion strategies, calibrated on validation with the false-alarm budget split evenly between the two parts;
-- the headline variant is rule-based at 1%;
-- the pair is chosen on closed-set validation.
+See [PHASE_6.md](PHASE_6.md). The headline pair uses closed-set validation F1 and ROC-AUC with
+rule-based fusion at a 1% validation false-alarm budget. The mean withheld-category detection rate
+improves on CIC-IDS2017 but falls slightly on UNSW-NB15 versus the supervised component alone.
+Both transfer directions perform poorly. Batch timings exclude preprocessing.
 
-**Results:** on CIC-IDS2017 the hybrid catches more unseen attack types than the supervised model alone at the same
-budget; on UNSW-NB15 it does not. Report this honestly. The README tables are generated.
+Use **Research lab → Hybrid detector** to inspect any split or open a hybrid record in the Training
+monitor. To recompute the evaluations with the server stopped, run backend/scripts/run_hybrid.py in
+the backend environment. It replaces matching records and requires the prepared splits and transfer
+cache. Completed inserts now refresh the summary immediately, including the final replacement.
 
-**Open items** (small, do them before or alongside Phase 7):
-- hybrid on the cross-dataset directions;
-- a Hybrid page on the website (the frontend has no view of `hybrid` records yet; check that the Lab's experiment
-  detail view does not break on them);
-- hybrid inference latency.
+## 6. Continuing Phases 7 and 8
 
-## 6. Next
+The owners approved five additional seeds on a small subset and results exports. The subset was chosen
+after the original results, so the paired comparison is exploratory. The approved runs are complete.
+Avoid requeuing them unless another reproduction is intended. See the README for the exact commands.
 
-- **Phase 7:** repeated runs over several seeds (store every run, not only averages). Then:
-  - mean, standard deviation and confidence intervals;
-  - Wilcoxon signed-rank and McNemar tests, effect sizes, multiple-comparison correction;
-  - SHAP global, per-class and per-sample explanations, labelled as attribution, not cause;
-  - the Benchmarking page;
-  - research question 7: feature selection and calibration ablations (the preprocessing engine already supports
-    variance, correlation, mutual information, RFE and PCA).
+- **Benchmarking** uses app/services/benchmark.py for matched summaries, Wilcoxon tests and Holm
+  adjustment. backend/scripts/paired_tests.py verifies the full-split confusion counts and regenerates
+  results/mcnemar.json. It requires the prepared cache.
+- **Explainability** uses results/tree_shap.json from backend/scripts/tree_explanations.py.
+  The global, category and example views use sampled test flows and encoded inputs.
+- **Reports** exports CSV and PDF through app/api/research.py. Cross-dataset exports show target
+  performance. The full submission report still needs the specified fifteen sections.
+- **Verification** uses the backend virtual environment. Run `python -m pytest -q` in `backend/`,
+  `npm run build` in `frontend/` and `python backend/scripts/readme_results.py --check` at the root.
+  Exercise the four Lab views in read-only mode. Missing uploads can be restored by matching their
+  full SHA-256 against dataset metadata.
 
-  Decide the seed budget with the owners first; 5 seeds of every experiment is most of a day of compute.
-- **Phase 8:** PDF and CSV reports containing only recorded results, the "fifteen required report sections" from the
-  original specification (the list is not in this repository: ask the owners), and a final validation pass.
+## 7. Open decisions and next work
 
-## 7. Open decisions (ask the owners)
-
-- License: none chosen. The README says "all rights reserved" until then. Check the college's policy first.
-- Phase 7 scope: number of seeds and which models.
-- Submission deadline, to plan Phases 6–8.
-- The list of the fifteen report sections for Phase 8.
+- Agree on the feature-selection and calibration ablation matrix and budget for research question 7.
+  Wider seed coverage is outside the current repeat budget.
+- Obtain the fifteen required report headings and deadline, then integrate the submission report and
+  perform final end-to-end validation on a clean checkout.
+- The license remains undecided. Check the college policy first.

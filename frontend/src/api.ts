@@ -107,10 +107,15 @@ export const pct = (n: number, d: number) => d ? `${((100 * n) / d).toFixed(2)}%
 export interface FixedFpr { target_fpr: number; threshold: number | null; val_fpr: number | null; val_tpr: number | null; reliable: boolean; reason: string | null; test_tpr: number | null; test_fpr: number | null }
 export interface ExperimentDetail extends ExperimentRow {
   resumable?: boolean;
-  config: { dataset_id: number; preprocessing: Partial<PreprocessConfig>; run: Record<string, unknown> };
+  config: {
+    dataset_id?: number; preprocessing: Partial<PreprocessConfig>; run?: Record<string, unknown>;
+    supervised?: ComponentRun; anomaly?: ComponentRun; withheld_categories?: string[];
+  };
   artifact_path: string | null;
   meta: { hardware?: { cpu_logical: number; ram_gb: number; platform: string }; prepared_from_cache?: boolean; dataset?: { name: string; version: number; n_rows: number } };
   metrics: {
+    variants?: Record<string, Variant>; headline_variant?: string; latency?: BatchLatency;
+    pairs?: Record<string, Record<string, HybridScore>>;
     tp?: number; fp?: number; tn?: number; fn?: number; n?: number;
     fixed_fpr?: Record<string, FixedFpr>;
     per_category?: Record<string, { n: number; flagged_rate: number }>;
@@ -137,7 +142,7 @@ export const api3 = {
   catalog: () => req<Catalog>("/api/models/catalog"),
   estimate: (id: number, maxRows: number | null) => req<Estimate>(`/api/models/estimate?dataset_id=${id}${maxRows ? `&max_rows=${maxRows}` : ""}`),
   run: (r: RunRequest) => req<ExperimentRow[]>("/api/experiments", json(r)),
-  list: () => req<ExperimentRow[]>("/api/experiments?limit=200"),
+  list: () => req<ExperimentRow[]>("/api/experiments?limit=500"),
   get: (id: string) => req<ExperimentDetail>(`/api/experiments/${id}`),
   logs: (id: string, after: number) => req<{ lines: LogLine[]; next: number }>(`/api/experiments/${id}/logs?after=${after}`),
   cancel: (id: string) => req<unknown>(`/api/experiments/${id}/cancel`, { method: "POST" }),
@@ -208,4 +213,46 @@ export const pct1 = (x: number | null | undefined) => {
   const p = x * 100;
   if (p < 100 && p >= 99.95) return `${Math.floor(p * 100) / 100}%`;
   return `${p.toFixed(1)}%`;
+};
+
+export type HybridIndex = {
+  id: string; dataset: string; target: string; seed: number; protocol: string; withheld: string;
+};
+type ComponentRun = { model: string; experiment_id: string };
+type HybridScore = { test: { f1: number; precision: number; recall: number; fpr: number }; unseen_detection_rate?: number };
+type Variant = HybridScore & {
+  val_fpr: number; reliable?: boolean; reason?: string;
+  unseen?: { unseen_detection_rate: number; known_attack_recall: number };
+  states_by_category: Record<string, { benign: number; malicious: number; suspicious: number; unknown: number }>;
+};
+type BatchLatency = {
+  rows: number; device: string; total_s: number; us_per_row: number; rows_per_s: number | null;
+  supervised_s: number; anomaly_s: number; fusion_s: number;
+};
+
+export type Metric = "f1" | "fpr" | "tpr_1pct";
+type Outcome = Record<Metric, number | null> & { id: string };
+type Stats = { n: number; mean: number | null; std: number | null; ci95: number[] | null };
+type Test = { p: number; p_holm: number };
+export interface Comparison {
+  dataset: string; dataset_id: number;
+  rows: { seed: number; a: Outcome; b: Outcome; mcnemar: Test & {
+    n: number; only_a_correct: number; only_b_correct: number; odds_ratio: number;
+  } | null }[];
+  metrics: Record<Metric, { a: Stats; b: Stats; test: Test & {
+    n_pairs: number; rank_biserial: number; note: string | null;
+  } | null }>;
+}
+type Importance = { n: number; mean_absolute: number[] };
+export interface Explanation {
+  dataset: string; model: string; seed: number; id: string; features: string[]; global: Importance;
+  categories: Record<string, Importance & { example: {
+    test_index: number; base: number; margin: number; contributions: number[];
+  } }>;
+}
+export const research = {
+  hybrids: () => req<HybridIndex[]>("/api/research/hybrids"),
+  benchmark: () => req<Comparison[]>("/api/research/benchmark"),
+  explanations: () => req<Explanation[]>("/api/research/explanations"),
+  reports: () => req<Record<string, number>>("/api/research/reports"),
 };
