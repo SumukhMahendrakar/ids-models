@@ -54,12 +54,26 @@ class PeakMemory:
         self.peak_mb = max(self.peak_mb, self._p.memory_info().rss / 1e6)
 
 
+def torch_info() -> dict:
+    """Deep-learning runtime, or a note when PyTorch is not installed (deep models are then unavailable, nothing else is affected)."""
+    try:
+        import torch
+    except ImportError:
+        return {"torch": None, "deep_available": False, "devices": ["cpu"], "deep_note": "PyTorch is not installed; deep-learning models are disabled."}
+    devs = ["cpu"] + (["cuda"] if torch.cuda.is_available() else []) + (["mps"] if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else [])
+    out = {"torch": torch.__version__, "deep_available": True, "devices": devs, "deep_note": None}
+    if torch.cuda.is_available():
+        out["gpu"] = f"{torch.cuda.get_device_name(0)} ({torch.cuda.get_device_properties(0).total_memory / 1e9:.0f} GB)"
+    return out
+
+
 def hardware_info() -> dict:
     import lightgbm, sklearn, xgboost
     vm = psutil.virtual_memory()
     return {"platform": platform.platform(), "python": platform.python_version(), "cpu_logical": psutil.cpu_count(),
-            "cpu_physical": psutil.cpu_count(logical=False), "ram_gb": round(vm.total / 1e9, 1), "gpu": "not used (traditional ML runs on CPU)",
-            "libs": {"numpy": np.__version__, "scikit-learn": sklearn.__version__, "xgboost": xgboost.__version__, "lightgbm": lightgbm.__version__}}
+            "cpu_physical": psutil.cpu_count(logical=False), "ram_gb": round(vm.total / 1e9, 1), "gpu": "not used by traditional ML (CPU)",
+            "libs": {"numpy": np.__version__, "scikit-learn": sklearn.__version__, "xgboost": xgboost.__version__, "lightgbm": lightgbm.__version__},
+            **torch_info()}
 
 
 def _subsample(X, y, cap: int | None, seed: int):
@@ -108,6 +122,38 @@ def _single_latency_ms(model, X, spec: AlgoSpec, n: int = 100) -> float:
     finally:
         if saved is not None:
             model.set_params(n_jobs=saved)
+
+
+def evaluate_fitted(model, spec, prep: PreparedData, present: np.ndarray, seed: int, eval_cap: int | None,
+                    fixed_targets: list[float], tick: Callable[[str, float], None], check: Callable[[], None]) -> dict:
+    """Score validation (for thresholds) and test (for the reported result) and compute all metrics.
+    `spec` only needs `.proba` (True: predict_proba; False: decision_function). Used by traditional AND deep models."""
+    classes, task = prep.classes, prep.report["task"]
+    n_classes, benign_idx = len(classes), classes.index("Benign")
+    check()
+    tick("scoring validation and test splits", 0.86)
+    Xv, yv, vi = _subsample(prep.X_val, prep.y_val, eval_cap, seed)
+    Xte, yte, ti = _subsample(prep.X_test, prep.y_test, eval_cap, seed)
+    catt = prep.cat_test[ti]
+    pv, sv = score_rows(model, Xv, present, n_classes, spec, task, benign_idx)
+    t0 = time.perf_counter()
+    pt, st = score_rows(model, Xte, present, n_classes, spec, task, benign_idx)
+    predict_s = time.perf_counter() - t0
+    lat_single = _single_latency_ms(model, Xte, spec)
+    if task == "binary":
+        bv_true, bv_pred, bt_true, bt_pred = yv, pv, yte, pt
+    else:
+        bv_true, bv_pred = (yv != benign_idx).astype(int), (pv != benign_idx).astype(int)
+        bt_true, bt_pred = (yte != benign_idx).astype(int), (pt != benign_idx).astype(int)
+    per_cat = {}
+    for c in np.unique(catt):
+        m = catt == c
+        per_cat[str(c)] = {"n": int(m.sum()), "flagged_rate": float(bt_pred[m].mean())}   # recall for attacks, FPR for Benign
+    return {"headline": binary_metrics(bt_true, bt_pred, st), "val": binary_metrics(bv_true, bv_pred, sv),
+            "fixed_fpr": {f"{t:g}": detection_at_fpr(bv_true, sv, bt_true, st, t) for t in fixed_targets}, "per_category": per_cat,
+            "multiclass": multiclass_metrics(yte, pt, classes) if task == "multiclass" else None, "curves": curves(bt_true, st),
+            "predict_s": predict_s, "latency_single": lat_single,
+            "eval_rows": {"val": int(len(yv)), "test": int(len(yte)), "val_total": int(len(prep.y_val)), "test_total": int(len(prep.y_test))}}
 
 
 def tuning_cache_path(settings: Settings, key: str) -> Path:
@@ -183,42 +229,19 @@ def train_and_evaluate(run: RunConfig, prep: PreparedData, seed: int, exp_id: st
         train_s = time.perf_counter() - t0
     say("info", f"{spec.display}: fit in {train_s:.1f}s, peak RSS {mem.peak_mb:.0f} MB")
 
-    # ---- scoring (val for thresholds, test for the reported result)
-    check()
-    tick("scoring validation and test splits", 0.86)
-    Xv, yv, vi = _subsample(prep.X_val, prep.y_val, ev_cap, seed)
-    Xte, yte, ti = _subsample(prep.X_test, prep.y_test, ev_cap, seed)
-    catv, catt = prep.cat_val[vi], prep.cat_test[ti]
-    pv, sv = score_rows(model, Xv, present, n_classes, spec, task, benign_idx)
-    t0 = time.perf_counter()
-    pt, st = score_rows(model, Xte, present, n_classes, spec, task, benign_idx)
-    predict_s = time.perf_counter() - t0
-    lat_single = _single_latency_ms(model, Xte, spec)
-
-    if task == "binary":
-        bv_true, bv_pred, bt_true, bt_pred = yv, pv, yte, pt
-    else:
-        bv_true, bv_pred = (yv != benign_idx).astype(int), (pv != benign_idx).astype(int)
-        bt_true, bt_pred = (yte != benign_idx).astype(int), (pt != benign_idx).astype(int)
-    head = binary_metrics(bt_true, bt_pred, st)
-    fixed = {f"{t:g}": detection_at_fpr(bv_true, sv, bt_true, st, t) for t in run.fixed_fpr_targets}
-    per_cat = {}
-    for c in np.unique(catt):
-        m = catt == c
-        per_cat[str(c)] = {"n": int(m.sum()), "flagged_rate": float(bt_pred[m].mean())}   # recall for attacks, FPR for Benign
-
+    # ---- scoring + metrics (shared with the deep-learning trainer so every model family is evaluated identically)
+    ev = evaluate_fitted(model, spec, prep, present, seed, ev_cap, run.fixed_fpr_targets, tick, check)
     result = {
-        "headline": head, "val": binary_metrics(bv_true, bv_pred, sv), "fixed_fpr": fixed, "per_category": per_cat,
-        "multiclass": multiclass_metrics(yte, pt, classes) if task == "multiclass" else None,
-        "curves": curves(bt_true, st),
-        "timing": {"tuning_s": round(t_tune, 2), "train_s": round(train_s, 2), "predict_s_test": round(predict_s, 3),
-                   "latency_ms_batch": round(predict_s / max(len(Xte), 1) * 1000, 5), "latency_ms_single": round(lat_single, 4),
-                   "throughput_samples_per_s": round(len(Xte) / max(predict_s, 1e-9), 1),
+        "headline": ev["headline"], "val": ev["val"], "fixed_fpr": ev["fixed_fpr"], "per_category": ev["per_category"],
+        "multiclass": ev["multiclass"], "curves": ev["curves"],
+        "timing": {"tuning_s": round(t_tune, 2), "train_s": round(train_s, 2), "predict_s_test": round(ev["predict_s"], 3),
+                   "latency_ms_batch": round(ev["predict_s"] / max(ev["eval_rows"]["test"], 1) * 1000, 5), "latency_ms_single": round(ev["latency_single"], 4),
+                   "throughput_samples_per_s": round(ev["eval_rows"]["test"] / max(ev["predict_s"], 1e-9), 1),
                    "peak_rss_mb": round(mem.peak_mb, 1), "rss_before_fit_mb": round(mem.start_mb, 1)},
         "tuning": tuning,
         "model_info": {"algorithm": spec.display, "params": {k: (v.item() if hasattr(v, "item") else v) for k, v in params.items()},
                        "train_rows_used": int(len(ytr)), "train_rows_total": int(len(prep.y_train)), "train_cap": tr_cap,
-                       "eval_rows": {"val": int(len(yv)), "test": int(len(yte)), "val_total": int(len(prep.y_val)), "test_total": int(len(prep.y_test)), "eval_cap": ev_cap},
+                       "eval_rows": {**ev["eval_rows"], "eval_cap": ev_cap},
                        "weight_mode": spec.weight_mode, "scale_notes": spec.notes, "present_classes": present.tolist()},
     }
 

@@ -21,9 +21,12 @@ from app.core.database import Dataset, Experiment
 from app.data.preprocessing import PreprocessingConfig
 from app.experiments import experiment_manager as em
 from app.experiments.closed_set import run_closed_set
+from app.models.deep_learning.config import DeepRunConfig
+from app.models.deep_learning.registry import DEEP_SPECS, build_config
 from app.models.traditional.registry import SPECS
+from app.training.checkpoint_manager import checkpoint_dir
 from app.training.hyperparameter_tuning import TuningConfig
-from app.training.trainer import RunConfig
+from app.training.trainer import RunConfig, torch_info
 
 router = APIRouter(prefix="/api/experiments", tags=["experiments"])
 log = logging.getLogger(__name__)
@@ -43,8 +46,16 @@ class ExperimentRequest(BaseModel):
     fixed_fpr_targets: list[float] = Field(default_factory=lambda: [0.001, 0.01])
 
 
-def _submit(request: Request, exp: Experiment, dataset_id: int, pre: PreprocessingConfig, run: RunConfig) -> None:
-    request.app.state.runner.submit(exp.id, lambda ctx: run_closed_set(ctx, dataset_id, pre, run))
+def _submit(request: Request, exp: Experiment, dataset_id: int, pre: PreprocessingConfig, run, resume: bool = False) -> None:
+    request.app.state.runner.submit(exp.id, lambda ctx: run_closed_set(ctx, dataset_id, pre, run, resume=resume))
+
+
+def _parse_run(family: str | None, run_dict: dict):
+    return DeepRunConfig(**run_dict) if family == "deep" else RunConfig(**run_dict)
+
+
+def _resumable(e: Experiment, settings: Settings) -> bool:
+    return e.family == "deep" and e.status in ("interrupted", "cancelled", "failed") and (checkpoint_dir(settings, e.id) / "last.pt").exists()
 
 
 @router.get("")
@@ -100,27 +111,42 @@ def create_experiments(req: ExperimentRequest, request: Request, db: Session = D
         raise HTTPException(404, f"Dataset {req.dataset_id} not found")
     if not d.label_column or not Path(d.stored_path).exists():
         raise HTTPException(422, "Dataset has no detected label column or its file is missing")
-    bad = [m for m in req.models if m not in SPECS]
+    bad = [m for m in req.models if m not in SPECS and m not in DEEP_SPECS]
     if bad:
-        raise HTTPException(422, f"Unknown model(s) {bad}. Available: {sorted(SPECS)}")
+        raise HTTPException(422, f"Unknown model(s) {bad}. Available: {sorted(SPECS) + sorted(DEEP_SPECS)}")
+    deep_keys = [m for m in req.models if m in DEEP_SPECS]
+    if deep_keys:
+        if not torch_info()["deep_available"]:
+            raise HTTPException(422, "Deep models need PyTorch, which is not installed on this server.")
+        if req.tuning.method == "grid":
+            raise HTTPException(422, "Grid search is not available for deep models; choose 'random' or 'none'.")
+        for m in deep_keys:
+            if DEEP_SPECS[m].unsupervised and req.preprocessing.task != "binary":
+                raise HTTPException(422, f"{DEEP_SPECS[m].display} is a binary anomaly detector; set task to 'binary'.")
+            try:
+                build_config(m, req.params.get(m, {}))
+            except Exception as ex:  # pydantic ValidationError: report the offending field(s), not a 500
+                raise HTTPException(422, f"Invalid hyperparameters for {m}: {ex}") from ex
     created = []
     for m in dict.fromkeys(req.models):
-        run = RunConfig(model=m, params=req.params.get(m, {}), tuning=req.tuning, train_cap=req.train_cap, eval_cap=req.eval_cap,
-                        no_caps=req.no_caps, fixed_fpr_targets=req.fixed_fpr_targets, n_jobs=request.app.state.settings.n_jobs)
+        common = dict(params=req.params.get(m, {}), tuning=req.tuning, train_cap=req.train_cap, eval_cap=req.eval_cap, no_caps=req.no_caps,
+                      fixed_fpr_targets=req.fixed_fpr_targets, n_jobs=request.app.state.settings.n_jobs)
+        family, display = ("deep", DEEP_SPECS[m].display) if m in DEEP_SPECS else ("traditional", SPECS[m].display)
+        run = DeepRunConfig(model=m, **common) if family == "deep" else RunConfig(model=m, **common)
         cfg = {"dataset_id": d.id, "preprocessing": req.preprocessing.model_dump(), "run": run.model_dump()}
-        exp = em.create_experiment(db, name=req.name or f"{SPECS[m].display} on {d.name} v{d.version}", experiment_type="closed_set",
-                                   dataset_id=d.id, model=m, seed=req.preprocessing.seed, config=cfg)
+        exp = em.create_experiment(db, name=req.name or f"{display} on {d.name} v{d.version}", experiment_type="closed_set",
+                                   dataset_id=d.id, model=m, seed=req.preprocessing.seed, config=cfg, family=family)
         _submit(request, exp, d.id, req.preprocessing, run)
         created.append(em.to_dict(exp, full=False))
     return created
 
 
 @router.get("/{experiment_id}")
-def get_experiment(experiment_id: str, db: Session = Depends(get_db)):
+def get_experiment(experiment_id: str, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
     e = db.get(Experiment, experiment_id)
     if not e:
         raise HTTPException(404, "Experiment not found")
-    return em.to_dict(e)
+    return {**em.to_dict(e), "resumable": _resumable(e, settings)}
 
 
 @router.get("/{experiment_id}/logs")
@@ -150,13 +176,30 @@ def reproduce(experiment_id: str, request: Request, db: Session = Depends(get_db
         raise HTTPException(404, "Experiment not found")
     cfg = json.loads(e.config_json)
     pre = PreprocessingConfig(**cfg["preprocessing"])
-    run = RunConfig(**cfg["run"])
+    run = _parse_run(e.family, cfg["run"])
     run.tuning.use_cache = False
     cfg["run"] = run.model_dump()
     new = em.create_experiment(db, name=f"{e.name} (reproduction)", experiment_type=e.experiment_type, dataset_id=cfg["dataset_id"],
-                               model=e.model_name or run.model, seed=e.seed or pre.seed, config=cfg, parent_id=e.id)
+                               model=e.model_name or run.model, seed=e.seed or pre.seed, config=cfg, family=e.family or "traditional", parent_id=e.id)
     _submit(request, new, cfg["dataset_id"], pre, run)
     return em.to_dict(new, full=False)
+
+
+@router.post("/{experiment_id}/resume")
+def resume(experiment_id: str, request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    """Continue an interrupted/cancelled/failed DEEP experiment from its last completed epoch (same experiment id)."""
+    e = db.get(Experiment, experiment_id)
+    if not e:
+        raise HTTPException(404, "Experiment not found")
+    if e.family != "deep":
+        raise HTTPException(409, "Only deep-learning experiments keep training checkpoints. Use reproduce to re-run this one.")
+    if not _resumable(e, settings):
+        raise HTTPException(409, f"Experiment is {e.status} or has no checkpoint; nothing to resume.")
+    cfg = json.loads(e.config_json)
+    pre, run = PreprocessingConfig(**cfg["preprocessing"]), DeepRunConfig(**cfg["run"])
+    em.update(request.app.state.session_factory, experiment_id, status="queued", stage="queued (resuming from checkpoint)", error=None)
+    _submit(request, e, cfg["dataset_id"], pre, run, resume=True)
+    return {"status": "queued", "id": experiment_id}
 
 
 @router.get("/{experiment_id}/export")
@@ -177,5 +220,7 @@ def delete(experiment_id: str, db: Session = Depends(get_db), settings: Settings
     for p in (e.artifact_path, em.log_path(settings, e.id)):
         if p:
             Path(p).unlink(missing_ok=True)
+    import shutil
+    shutil.rmtree(checkpoint_dir(settings, e.id), ignore_errors=True)
     db.delete(e)
     db.commit()

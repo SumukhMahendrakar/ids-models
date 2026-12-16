@@ -8,7 +8,7 @@ import TrainingMonitor from "./pages/TrainingMonitor";
 import type { PreprocessConfig } from "./api";
 
 export interface Draft {
-  models: string[]; params: Record<string, Record<string, string | number>>;
+  models: string[]; params: Record<string, Record<string, unknown>>;
   pre: Partial<PreprocessConfig>;
 }
 const DEFAULT_DRAFT: Draft = { models: ["lightgbm", "random_forest", "decision_tree"], params: {}, pre: { selection: "none", imbalance: "class_weight", scaler: "standard" } };
@@ -26,7 +26,7 @@ export const NAV: NavItem[] = [
   { id: "explain", label: "Explainability", phase: 7 },
   { id: "reports", label: "Research Reports", phase: 8 },
 ];
-const CURRENT_PHASE = 3;
+const CURRENT_PHASE = 4;
 
 const useRoute = () => {
   const read = () => location.hash.replace("#", "") || "dashboard";

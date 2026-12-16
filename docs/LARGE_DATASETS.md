@@ -44,3 +44,9 @@ Random Forest on ~1.4M training rows will be the slowest "full split" model (min
 - Capping SVM/KNN means their scores are computed on a subsample and are reported as such. They are not directly comparable to the uncapped models without that note.
 - Peak RAM in an experiment is the whole server process, not the model alone.
 - A running `fit()` cannot be interrupted; cancel takes effect at the next stage or tuning fit.
+
+## Deep-learning notes for large data
+- An "epoch" is a rotating sample (`rows_per_epoch`, default 300k, recurrent models 150k), so progress, early stopping and checkpoints stay frequent even with ~1.4M training rows. Over several epochs every training row is used equally.
+- The training matrix is shared with the other models (no extra copy unless a feature re-ordering is requested for conv/recurrent models, which makes one permuted copy).
+- `train_cap` can cap the rows a deep model ever sees; the autoencoder only ever sees benign rows.
+- CPU training of recurrent and CNN-LSTM models on the full feature set is slow; use the Quick budget, a smaller `rows_per_epoch`, or a GPU. Everything is checkpointed each epoch, so a long run can be interrupted and resumed.

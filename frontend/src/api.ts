@@ -20,7 +20,7 @@ export interface ExperimentRow {
   seed: number | null; stage: string | null; progress: number; error: string | null; duration_s: number | null; parent_id: string | null;
   created_at: string; updated_at: string;
   headline: Partial<Record<"accuracy" | "precision" | "recall" | "f1" | "fpr" | "fnr" | "specificity" | "roc_auc" | "pr_auc", number | null>>;
-  summary?: { train_s: number | null; latency_ms_single: number | null; throughput: number | null; size_mb: number | null;
+  summary?: { epochs_run?: number | null; best_epoch?: number | null; n_parameters?: number | null; train_s: number | null; latency_ms_single: number | null; throughput: number | null; size_mb: number | null;
     tpr_at_1pct_fpr: number | null; "tpr_at_0.1pct_fpr": number | null; macro_f1: number | null; task: string | null };
 }
 export interface Summary {
@@ -106,6 +106,7 @@ export const pct = (n: number, d: number) => d ? `${((100 * n) / d).toFixed(2)}%
 
 export interface FixedFpr { target_fpr: number; threshold: number | null; val_fpr: number | null; val_tpr: number | null; reliable: boolean; reason: string | null; test_tpr: number | null; test_fpr: number | null }
 export interface ExperimentDetail extends ExperimentRow {
+  resumable?: boolean;
   config: { dataset_id: number; preprocessing: Partial<PreprocessConfig>; run: Record<string, unknown> };
   artifact_path: string | null;
   meta: { hardware?: { cpu_logical: number; ram_gb: number; platform: string }; prepared_from_cache?: boolean; dataset?: { name: string; version: number; n_rows: number } };
@@ -115,18 +116,21 @@ export interface ExperimentDetail extends ExperimentRow {
     per_category?: Record<string, { n: number; flagged_rate: number }>;
     multiclass?: { macro_f1: number; weighted_f1: number; accuracy: number; classes: string[]; confusion_matrix: number[][]; per_class: Record<string, { precision: number; recall: number; f1: number; support: number }> } | null;
     curves?: { roc?: { fpr: number[]; tpr: number[] }; pr?: { precision: number[]; recall: number[] } };
-    timing?: { tuning_s: number; train_s: number; predict_s_test: number; latency_ms_batch: number; latency_ms_single: number; throughput_samples_per_s: number; peak_rss_mb: number };
-    model_info?: { algorithm: string; params: Record<string, unknown>; train_rows_used: number; train_rows_total: number; train_cap: number | null; size_mb: number; scale_notes: string; eval_rows: { val: number; test: number; val_total: number; test_total: number; eval_cap: number | null } };
-    tuning?: { method: string; scoring: string; cv: number; n_candidates: number; tuning_rows: number; best_params: Record<string, unknown>; best_cv_score: number; wall_time_s: number; from_cache: boolean; notes: string[]; top: { params: Record<string, unknown>; mean_score: number; std_score: number }[] } | null;
+    timing?: { avg_epoch_s?: number; gpu_peak_mb?: number | null; tuning_s: number; train_s: number; predict_s_test: number; latency_ms_batch: number; latency_ms_single: number; throughput_samples_per_s: number; peak_rss_mb: number };
+    model_info?: { algorithm: string; n_parameters?: number; device?: string; feature_order?: string; unsupervised?: boolean; threshold?: number | null; threshold_rule?: string | null; rows_per_epoch?: number | null; params: Record<string, unknown>; train_rows_used: number; train_rows_total: number; train_cap: number | null; size_mb: number; scale_notes: string; eval_rows: { val: number; test: number; val_total: number; test_total: number; eval_cap: number | null } };
+    history?: { epoch: number; train_loss: number; val_loss: number; val_f1: number | null; lr: number; seconds: number; improved: boolean }[];
+  convergence?: { epochs_run: number; best_epoch: number; best_val_loss: number; stopped_early: boolean; resumed_from_epoch: number | null; max_epochs: number };
+  tuning?: { method: string; scoring: string; cv: number | null; n_candidates: number; tuning_rows: number; best_params: Record<string, unknown>; best_cv_score: number; wall_time_s: number; from_cache: boolean; notes: string[]; top: { params: Record<string, unknown>; mean_score: number; std_score: number }[] } | null;
   };
 }
-export interface LogLine { ts: string; level: string; msg: string }
-export interface Algo { key: string; display: string; defaults: Record<string, string | number>; random_space: Record<string, string>; weight_mode: string; probabilities: boolean; train_cap: number | null; tune_cap: number; eval_cap: number | null; notes: string; tags: string[] }
-export interface Catalog { algorithms: Algo[]; data_budgets: { key: string; label: string; max_rows: number | null; note: string }[]; tuning: { methods: string[]; scoring_binary: string[]; scoring_multiclass: string[] } }
+export interface EpochMetrics { epoch: number; train_loss: number; val_loss: number; val_f1: number | null; lr: number; seconds: number; improved: boolean }
+export interface LogLine { ts: string; level: string; msg: string; epoch_metrics?: EpochMetrics }
+export interface Algo { key: string; display: string; unsupervised?: boolean; defaults: Record<string, unknown>; random_space: Record<string, string>; weight_mode: string; probabilities: boolean; train_cap: number | null; tune_cap: number; eval_cap: number | null; notes: string; tags: string[] }
+export interface Catalog { algorithms: Algo[]; deep: Algo[]; deep_available: boolean; deep_note: string | null; devices: string[]; data_budgets: { key: string; label: string; max_rows: number | null; note: string }[]; tuning: { methods: string[]; scoring_binary: string[]; scoring_multiclass: string[] } }
 export interface Estimate { rows_used: number; rows_total: number; estimated_peak_ram_gb: number; available_ram_gb: number; total_ram_gb: number; fits: boolean; note: string }
 export interface RunRequest {
   name?: string; dataset_id: number; models: string[]; preprocessing: Partial<PreprocessConfig>;
-  tuning: { method: string; n_iter: number; cv: number; scoring: string; tuning_rows: number };
+  tuning: { method: string; n_iter: number; cv: number; scoring: string; tuning_rows: number; trial_epochs: number };
   params: Record<string, Record<string, unknown>>; no_caps: boolean; fixed_fpr_targets: number[];
 }
 export const api3 = {
@@ -137,6 +141,7 @@ export const api3 = {
   get: (id: string) => req<ExperimentDetail>(`/api/experiments/${id}`),
   logs: (id: string, after: number) => req<{ lines: LogLine[]; next: number }>(`/api/experiments/${id}/logs?after=${after}`),
   cancel: (id: string) => req<unknown>(`/api/experiments/${id}/cancel`, { method: "POST" }),
+  resume: (id: string) => req<unknown>(`/api/experiments/${id}/resume`, { method: "POST" }),
   reproduce: (id: string) => req<ExperimentRow>(`/api/experiments/${id}/reproduce`, { method: "POST" }),
   remove: (id: string) => req<void>(`/api/experiments/${id}`, { method: "DELETE" }),
 };

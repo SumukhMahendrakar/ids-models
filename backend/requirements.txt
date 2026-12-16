@@ -9,3 +9,4 @@ httpx>=0.27
 scikit-learn>=1.4
 imbalanced-learn>=0.12
 joblib>=1.3
+torch>=2.2   # install the build for your hardware (CPU or CUDA): https://pytorch.org/get-started/locally/

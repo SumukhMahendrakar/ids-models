@@ -9,7 +9,9 @@ from app.api.deps import get_db
 from app.core.database import Dataset
 
 from app.models.traditional.registry import SPECS, describe_space
-from app.training.trainer import hardware_info
+from app.models.deep_learning.registry import DEEP_SPECS, describe_space as deep_space
+from app.models.deep_learning.registry import build_config
+from app.training.trainer import hardware_info, torch_info
 
 router = APIRouter(prefix="/api/models", tags=["models"])
 
@@ -21,6 +23,16 @@ DATA_BUDGETS = [
 ]
 
 
+_COMMON = ["optimizer", "lr", "weight_decay", "batch_size", "epochs", "rows_per_epoch", "patience", "scheduler", "dropout", "device"]
+_DEEP_UI_KEYS = {
+    "mlp": ["hidden_dims", *_COMMON], "cnn1d": ["conv_channels", "kernel_size", "pool_size", "head_dims", "feature_order", *_COMMON],
+    "lstm": ["rnn_hidden", "rnn_layers", "bidirectional", "seq_chunk", "head_dims", "feature_order", *_COMMON],
+    "gru": ["rnn_hidden", "rnn_layers", "bidirectional", "seq_chunk", "head_dims", "feature_order", *_COMMON],
+    "cnn_lstm": ["conv_channels", "kernel_size", "pool_size", "rnn_hidden", "rnn_layers", "head_dims", "feature_order", *_COMMON],
+    "autoencoder": ["ae_hidden", "latent_dim", "threshold_percentile", "optimizer", "lr", "weight_decay", "batch_size", "epochs", "rows_per_epoch", "patience", "scheduler", "device"],
+}
+
+
 @router.get("/catalog")
 def catalog():
     algos = [{
@@ -28,7 +40,14 @@ def catalog():
         "grid_space": s.grid_space, "weight_mode": s.weight_mode, "probabilities": s.proba, "train_cap": s.train_cap,
         "tune_cap": s.tune_cap, "eval_cap": s.eval_cap, "notes": s.notes, "tags": list(s.tags),
     } for s in SPECS.values()]
-    return {"algorithms": algos, "data_budgets": DATA_BUDGETS,
+    deep = [{
+        "key": s.key, "display": s.display, "defaults": {k: v for k, v in build_config(s.key).model_dump().items() if k in _DEEP_UI_KEYS[s.key]},
+        "random_space": deep_space(s.key), "grid_space": {}, "weight_mode": "class-weighted loss", "probabilities": s.proba, "train_cap": s.train_cap,
+        "tune_cap": 0, "eval_cap": s.eval_cap, "notes": s.notes, "tags": list(s.tags), "unsupervised": s.unsupervised,
+    } for s in DEEP_SPECS.values()]
+    ti = torch_info()
+    return {"algorithms": algos, "deep": deep, "deep_available": ti["deep_available"], "deep_note": ti["deep_note"], "devices": ti["devices"],
+            "data_budgets": DATA_BUDGETS,
             "tuning": {"methods": ["none", "random", "grid"], "scoring_binary": ["f1", "average_precision", "roc_auc"],
                        "scoring_multiclass": ["f1_macro", "f1_weighted"]}}
 

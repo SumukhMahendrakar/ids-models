@@ -91,7 +91,9 @@ def to_dict(e: Experiment, full: bool = True) -> dict:
         d["summary"] = {**d["headline"], "train_s": t.get("train_s"), "latency_ms_single": t.get("latency_ms_single"),
                         "throughput": t.get("throughput_samples_per_s"), "size_mb": m.get("model_info", {}).get("size_mb"),
                         "tpr_at_1pct_fpr": (fx.get("0.01") or {}).get("test_tpr"), "tpr_at_0.1pct_fpr": (fx.get("0.001") or {}).get("test_tpr"),
-                        "macro_f1": (m.get("multiclass") or {}).get("macro_f1"), "task": json.loads(e.config_json or "{}").get("preprocessing", {}).get("task")}
+                        "macro_f1": (m.get("multiclass") or {}).get("macro_f1"),
+                        "epochs_run": (m.get("convergence") or {}).get("epochs_run"), "best_epoch": (m.get("convergence") or {}).get("best_epoch"),
+                        "n_parameters": m.get("model_info", {}).get("n_parameters"), "task": json.loads(e.config_json or "{}").get("preprocessing", {}).get("task")}
     return d
 
 

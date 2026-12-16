@@ -92,7 +92,7 @@ Phase 3: seven traditional ML models, async experiment runner, tuning (Randomize
 
 ---
 
-## Phase 3 — Traditional ML, large-data handling, async experiments  (status: complete, awaiting approval)
+## Phase 3 — Traditional ML, large-data handling, async experiments  (status: complete, approved)
 
 Trigger: the real CIC-IDS2017 has ~2M rows, so scale became a design input rather than an afterthought. See `docs/LARGE_DATASETS.md`.
 
@@ -136,3 +136,49 @@ xgboost, lightgbm, pyarrow, psutil, scipy (explicit).
 
 ### Remaining / next
 Phase 4: six deep-learning architectures (MLP, 1D-CNN, LSTM, GRU, autoencoder, CNN-LSTM) with early stopping, scheduling, checkpointing and resume, GPU use when available, learning curves; same job runner, prepared-data store and metrics.
+
+
+---
+
+## Phase 4 — Deep learning  (status: complete, awaiting approval)
+
+| # | What | Why |
+|---|------|-----|
+| 1 | Restored the project from the Phase 3 zip again (sandbox resets) and re-verified 90 tests; installed PyTorch 2.15 (CPU) one dependency at a time because the CUDA wheels exceeded the sandbox disk | Known-good baseline first; PyTorch chosen over TensorFlow for research flexibility and simple GPU use |
+| 2 | `models/deep_learning/config.py`: validated `DeepConfig` (layer sizes, optimiser, LR, batch size, epochs, early stopping, scheduler, device, AMP, feature order, rows per epoch) and `DeepRunConfig`; **no torch import** | Spec section 6 configurability. Keeping config/registry torch-free means the API starts fast and the traditional models keep working if PyTorch is absent |
+| 3 | `architectures.py`: **MLP** (Linear/BatchNorm/ReLU/Dropout), **1D-CNN** (Conv1d, BN, activation, MaxPool, FC head; pooling skipped when the sequence gets too short, so any feature count works), **LSTM** and **GRU** (features laid out as `seq_chunk`-sized steps, zero-padded), **CNN-LSTM**, **Autoencoder** (encoder, latent layer, mirrored decoder, per-row reconstruction error) | The six required architectures |
+| 4 | **Feature ordering for sequence/conv models**: `pipeline` (preprocessing order) or `mi_desc` (descending mutual information with the label), computed on a **training subsample only** | Spec C asks for a documented ordering. Flow features have no natural time order, so the ordering is an explicit, leakage-safe choice and the docs say plainly that the "sequence" is artificial |
+| 5 | `deep_trainer.py` training loop: optimisers (Adam, AdamW, SGD+momentum, RMSprop), schedulers (plateau, cosine, step, none), gradient clipping, class-weighted loss, optional mixed precision, early stopping on validation loss with best-weight restoration, per-epoch history (train/val loss, val F1, LR, seconds) | Spec section 6 list |
+| 6 | **Epoch = rotating sample of `rows_per_epoch` rows** (default 300k; 150k for recurrent), a stateless function of (seed, epoch) that cycles through every row exactly once per cycle | With ~2M training rows a literal epoch is far too long for progress, checkpoints and cancel granularity; statelessness also makes resume exact |
+| 7 | `checkpoint_manager.py`: `last.pt` rewritten atomically after **every epoch** (model, optimiser, scheduler, history, early-stopping counters, RNG state), `best.pt` for best weights, configuration **fingerprint** check on resume | Spec directive 8: resumption of interrupted training. A mismatched config/dataset/seed is refused instead of silently continuing a different experiment |
+| 8 | `POST /experiments/{id}/resume`: continues the same experiment from its last completed epoch; reproduce (new run, same config and seed) remains separate | Distinguishes "finish this run" from "repeat this run to check reproducibility" |
+| 9 | **Autoencoder as a benign-only anomaly detector**: trains only on benign training rows, threshold = chosen percentile of benign **validation** reconstruction error, score = reconstruction error; binary task only | Spec sections 6E/7. Phase 5 reuses it for unseen-attack experiments |
+| 10 | **Deep random search**: sampled architecture and optimisation parameters, short trials on a train-only subsample, internal 20% holdout (F1, macro-F1, or ROC-AUC for the autoencoder), cached by content key. Grid search is refused for deep models | Comparable tuning effort without 3-fold CV on neural nets. The protocol difference vs the traditional models is recorded in the result |
+| 11 | **Shared evaluation**: the post-fit scoring/metrics code was extracted from the Phase 3 trainer into `evaluate_fitted` and is used by both families (90 earlier tests re-ran green after the refactor) | Deep and traditional results are computed by literally the same code, on the same prepared matrices, which keeps the comparison honest |
+| 12 | Model artifacts (`.pt`: architecture config, weights, feature order, classes, threshold) and `load_deep_model`; wrapper exposes `predict_proba` / `decision_function` | Prediction consistency, later SHAP and hybrid work |
+| 13 | Training Monitor: **live curves** (each epoch's metrics ride on the log line), final learning curves (loss with best-epoch marker, validation F1, LR on a log axis), convergence comparison across deep runs, resume button, deep-model cost panel (parameters, device, avg epoch time, GPU peak if any) | Spec: training and validation loss tracking, curves and convergence visualisations |
+| 14 | Model Lab: deep section with typed parameter editors (lists, booleans, choices); Experiment Config: epochs per trial, autoencoder/multiclass and missing-PyTorch warnings | Phase 4 UI |
+| 15 | **Bugs found by the new tests and fixed**: (a) reproducing a deep experiment created the record with the default family 'traditional' (would have broken resume); (b) the plateau scheduler used PyTorch's own improvement threshold while early stopping used `min_delta`, so they disagreed about what counts as improving. Both now share one definition | Tests earn their keep |
+
+### Tests: 159 total, all passing (69 new)
+Shapes for every architecture at 3, 5, 13 and 67 features; recurrent padding; config validation and search-space validity; every optimiser/scheduler; all six models train and return the same result schema as traditional models; multiclass per-class reports; determinism for equal seeds; a class missing from training; **early stopping restores the best weights (final weights equal `best.pt`)**; schedulers change LR as specified; epoch sampler cycles through every row once and is stateless; **resume after interruption reproduces the uninterrupted run exactly** (same train/val loss every epoch and same final metrics, including dropout RNG); config mismatch refused; fresh run clears stale checkpoint; cancel inside an epoch leaves no corrupt file; feature order ranks the informative feature first and is train-only; **corrupting the test split changes nothing that was learned**; **autoencoder is unaffected when attack rows in the training split are destroyed** (benign-only proof); threshold equals the stated percentile of benign validation error; saved models reproduce stored confusion matrices; device resolution and clear errors; tuning picks, applies and caches; grid refused; API: mixed-family batch, shared prepared data, catalog, bad requests, cancel-then-resume, guards, checkpoint cleanup on delete, reproduce, deep tuning.
+
+### Live checks
+Real server, 13-model batch (7 traditional + 6 deep) completed; live epoch metrics appeared in the log stream while training; `kill -9` at epoch 12 of an 80-epoch MLP, restart: status 'interrupted' and resumable; resume continued from epoch 12 and finished with a contiguous 80-epoch history.
+
+### Dependencies added
+torch (install the build for your hardware; see requirements.txt).
+
+### Known limitations
+- **CPU only here.** The sandbox has no GPU. GPU selection and AMP are implemented and the device logic is unit-tested with mocks, but a real CUDA run has not been executed. Please try one on your GPU machine and tell me if anything misbehaves.
+- **Not run on real CIC-IDS2017.** Synthetic data is easy (deep F1 about 0.99), so these numbers say nothing about real performance. Recurrent models on 67 real features are several times slower per row than on my 12-feature synthetic data; use the Quick budget first. I have not measured per-epoch time at 300k rows.
+- Deep tuning uses an internal holdout on a training subsample, traditional tuning uses 3-fold CV; the difference is recorded but means tuning budgets are comparable in effort, not identical in method.
+- Early stopping and LR scheduling use the validation split; the same split later calibrates thresholds, so validation is not fully independent of the final model. The test split is never used.
+- Cancelling is checked every 20 batches and after each epoch; a partially finished epoch is discarded and resume restarts from the last complete one.
+- Only deep experiments are resumable (classical models fit in one call).
+- Autoencoder percentile thresholds are unstable when the validation set has few benign rows; the result panel states the rule and the threshold.
+- Checkpoints and model files are loaded with `torch.load(weights_only=False)`; only load files this platform created.
+- The first request that needs PyTorch (`/catalog`) imports it, which takes a few seconds.
+
+### Remaining / next
+Phase 5: Isolation Forest and One-Class SVM next to the autoencoder, anomaly-score generation and distributions, leave-one-attack-class-out experiment generator, cross-dataset evaluation, the Zero-Day Evaluation Lab.

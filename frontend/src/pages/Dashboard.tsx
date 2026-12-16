@@ -67,9 +67,9 @@ export default function Dashboard() {
           <h2 className="font-display text-xl font-bold">Build roadmap</h2>
           <ol className="mt-2 border-l-2 border-rule">
             {PHASES.map((p, i) => (
-              <li key={p} className={`relative pl-5 py-2 text-sm ${i <= 2 ? "" : "text-muted"}`}>
-                <span className={`absolute -left-[7px] top-3.5 h-3 w-3 rounded-full ${i <= 2 ? "bg-signal" : "bg-ground border-2 border-rule"}`} />
-                <span className="num font-medium">Phase {i + 1}.</span> {p}{i === 2 && <span className="ml-2 text-signal font-medium">current</span>}
+              <li key={p} className={`relative pl-5 py-2 text-sm ${i <= 3 ? "" : "text-muted"}`}>
+                <span className={`absolute -left-[7px] top-3.5 h-3 w-3 rounded-full ${i <= 3 ? "bg-signal" : "bg-ground border-2 border-rule"}`} />
+                <span className="num font-medium">Phase {i + 1}.</span> {p}{i === 3 && <span className="ml-2 text-signal font-medium">current</span>}
               </li>
             ))}
           </ol>

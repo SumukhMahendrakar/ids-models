@@ -31,6 +31,7 @@ class TuningConfig(BaseModel):
     scoring: Literal["f1", "average_precision", "roc_auc", "f1_macro", "f1_weighted"] = "f1"
     tuning_rows: int = Field(200_000, ge=1000)
     use_cache: bool = True
+    trial_epochs: int = Field(3, ge=1, le=50)     # deep models only: epochs per random-search trial
     space_override: dict[str, list] | None = None   # custom search space (lists of values) for this model
 
 
