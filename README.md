@@ -99,7 +99,8 @@ right, each detector shows its score, its alarm threshold, and whether it was ri
 
 ---
 
-## For the technically curious
+<details>
+<summary><strong>For the technically curious</strong></summary>
 
 Optional reading: how the platform works, how the detectors were evaluated, and how to reproduce every number.
 
@@ -706,3 +707,5 @@ No license has been chosen yet; until one is added, all rights are reserved by t
 
 Built as the M.Tech minor project (MCN433P) at RV College of Engineering. Thanks to UNSW Canberra and the Canadian
 Institute for Cybersecurity (University of New Brunswick) for publishing the datasets.
+
+</details>
