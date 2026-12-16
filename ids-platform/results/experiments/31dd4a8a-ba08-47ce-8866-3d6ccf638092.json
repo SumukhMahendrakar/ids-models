@@ -1,0 +1,1952 @@
+{
+ "name": "Hybrid lightgbm + autoencoder \u00b7 withheld WebAttack",
+ "type": "hybrid",
+ "id": "31dd4a8a-ba08-47ce-8866-3d6ccf638092",
+ "status": "completed",
+ "dataset_id": 3,
+ "model": "hybrid",
+ "seed": 42,
+ "family": "hybrid",
+ "stage": "done",
+ "progress": 1.0,
+ "error": null,
+ "artifact_path": null,
+ "duration_s": 11.59,
+ "parent_id": null,
+ "config": {
+  "base_type": "loaco",
+  "prepared_data_key": "ds3_3e037b9c_5f71c14cfa32",
+  "withheld_categories": [
+   "WebAttack"
+  ],
+  "preprocessing": {
+   "task": "binary",
+   "feature_space": "native",
+   "common_feature_subset": null,
+   "scaler": "standard",
+   "log_transform": false,
+   "impute_strategy": "median",
+   "near_constant_threshold": 1.0,
+   "selection": "none",
+   "n_features": null,
+   "variance_threshold": 0.0,
+   "correlation_threshold": 0.95,
+   "rfe_estimator": "random_forest",
+   "imbalance": "class_weight",
+   "max_resampled_rows": 2000000,
+   "test_size": 0.2,
+   "val_size": 0.1,
+   "seed": 42,
+   "max_rows": 1000000,
+   "dedupe": true,
+   "exclude_columns": [],
+   "exclude_ports": true,
+   "on_unmapped": "error",
+   "withheld_categories": [
+    "WebAttack"
+   ]
+  },
+  "group_id": "7a585b3375fb",
+  "supervised": {
+   "model": "lightgbm",
+   "experiment_id": "bbd52d35-14bc-46d7-a497-9516ad67c58d"
+  },
+  "anomaly": {
+   "model": "autoencoder",
+   "experiment_id": "d0f149e8-ca68-4784-a397-d5e4ba91b24f"
+  },
+  "pair_selection": "closed-set validation: best F1 (supervised), best ROC-AUC (anomaly)",
+  "calibration": "validation only; false-alarm budget split evenly between the two components"
+ },
+ "metrics": {
+  "f1": 0.9772504338640308,
+  "precision": 0.9623643929261406,
+  "recall": 0.9926042305334151,
+  "fpr": 0.0072430608188305285,
+  "accuracy": 0.9927329259915398,
+  "tp": 25903,
+  "fp": 1013,
+  "tn": 138845,
+  "fn": 193,
+  "headline_variant": "rule_based@0.01",
+  "variants": {
+   "rule_based@uncalibrated": {
+    "params": {
+     "s": 0.9990418853408457,
+     "lo": 0.9,
+     "a": 0.9901185488137969,
+     "a_hi": 0.9901185488137969,
+     "t": 0.9945802170773212
+    },
+    "val_fpr": 0.01081096540777074,
+    "test": {
+     "f1": 0.9639217016145745,
+     "precision": 0.9480784197457659,
+     "recall": 0.9803034947884733,
+     "fpr": 0.01001730326473995,
+     "accuracy": 0.9884606577726358,
+     "tp": 25582,
+     "fp": 1401,
+     "tn": 138457,
+     "fn": 514
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.7900139990667289,
+     "known_attack_recall": 0.9973281008641923,
+     "benign_fpr": 0.01001730326473995,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.7900139990667289
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138457,
+      "malicious": 127,
+      "suspicious": 538,
+      "unknown": 736
+     },
+     "Botnet": {
+      "benign": 31,
+      "malicious": 257,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 4,
+      "malicious": 682,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 3,
+      "malicious": 9018,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 14,
+      "malicious": 13755,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 11,
+      "malicious": 167,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 450,
+      "malicious": 1674,
+      "suspicious": 19,
+      "unknown": 0
+     }
+    }
+   },
+   "rule_based@0.01": {
+    "params": {
+     "s": 0.995,
+     "lo": 0.9,
+     "a": 0.9975,
+     "a_hi": 0.9975,
+     "t": 1.0
+    },
+    "val_fpr": 0.007350312459780635,
+    "test": {
+     "f1": 0.9772504338640308,
+     "precision": 0.9623643929261406,
+     "recall": 0.9926042305334151,
+     "fpr": 0.0072430608188305285,
+     "accuracy": 0.9927329259915398,
+     "tp": 25903,
+     "fp": 1013,
+     "tn": 138845,
+     "fn": 193
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.9132057862809146,
+     "known_attack_recall": 0.9997077610320211,
+     "benign_fpr": 0.0072430608188305285,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.9132057862809146
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138845,
+      "malicious": 694,
+      "suspicious": 124,
+      "unknown": 195
+     },
+     "Botnet": {
+      "benign": 3,
+      "malicious": 285,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 1,
+      "malicious": 685,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 2,
+      "malicious": 9019,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 0,
+      "malicious": 13770,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 0,
+      "malicious": 7,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 1,
+      "malicious": 178,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 186,
+      "malicious": 1957,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "rule_based@0.001": {
+    "params": {
+     "s": 0.9995,
+     "lo": 0.99,
+     "a": 0.99975,
+     "a_hi": 0.99975,
+     "t": 1.0
+    },
+    "val_fpr": 0.0007150109396673769,
+    "test": {
+     "f1": 0.9523219566781232,
+     "precision": 0.9950309002839486,
+     "recall": 0.9131284488044145,
+     "fpr": 0.0008508630182041785,
+     "accuracy": 0.9856225219036601,
+     "tp": 23829,
+     "fp": 119,
+     "tn": 139739,
+     "fn": 2267
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.036864209052729816,
+     "known_attack_recall": 0.9915250699286102,
+     "benign_fpr": 0.0008508630182041785,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.036864209052729816
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139739,
+      "malicious": 61,
+      "suspicious": 6,
+      "unknown": 52
+     },
+     "Botnet": {
+      "benign": 98,
+      "malicious": 190,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 8,
+      "malicious": 678,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 10,
+      "malicious": 9011,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 70,
+      "malicious": 13700,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 16,
+      "malicious": 163,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 2064,
+      "malicious": 79,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "weighted@uncalibrated": {
+    "params": {
+     "s": 0.9990418853408457,
+     "lo": 0.9,
+     "a": 0.9901185488137969,
+     "a_hi": 0.9901185488137969,
+     "t": 0.9945802170773212
+    },
+    "val_fpr": 0.00034320525104034093,
+    "test": {
+     "f1": 0.7280906526602471,
+     "precision": 0.9962070801171147,
+     "recall": 0.5736894543225015,
+     "fpr": 0.00040755623561040483,
+     "accuracy": 0.9326198826180749,
+     "tp": 14971,
+     "fp": 57,
+     "tn": 139801,
+     "fn": 11125
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.0,
+     "known_attack_recall": 0.6250156556589989,
+     "benign_fpr": 0.00040755623561040483,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.0
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139801,
+      "malicious": 4,
+      "suspicious": 53,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 278,
+      "malicious": 10,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 686,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 4999,
+      "malicious": 4022,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 2854,
+      "malicious": 10915,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 3,
+      "malicious": 4,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 162,
+      "malicious": 16,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 2143,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "weighted@0.01": {
+    "params": {
+     "s": 0.995,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 0.9578429549972116
+    },
+    "val_fpr": 0.00999585293654993,
+    "test": {
+     "f1": 0.8204774924113583,
+     "precision": 0.9361827560795873,
+     "recall": 0.730226854690374,
+     "fpr": 0.009287992106279227,
+     "accuracy": 0.9497511358569242,
+     "tp": 19056,
+     "fp": 1299,
+     "tn": 138559,
+     "fn": 7040
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.04433037797480168,
+     "known_attack_recall": 0.7915918674070054,
+     "benign_fpr": 0.009287992106279227,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.04433037797480168
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138559,
+      "malicious": 130,
+      "suspicious": 1169,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 273,
+      "malicious": 15,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 683,
+      "malicious": 3,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 2358,
+      "malicious": 6663,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 1532,
+      "malicious": 12238,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 145,
+      "malicious": 34,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 2048,
+      "malicious": 4,
+      "suspicious": 91,
+      "unknown": 0
+     }
+    }
+   },
+   "weighted@0.001": {
+    "params": {
+     "s": 0.9995,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 0.9889745313103292
+    },
+    "val_fpr": 0.0009867150967409802,
+    "test": {
+     "f1": 0.7520749601655212,
+     "precision": 0.9911615370149816,
+     "recall": 0.6059166155732679,
+     "fpr": 0.0010081654249310015,
+     "accuracy": 0.9371813876134351,
+     "tp": 15812,
+     "fp": 141,
+     "tn": 139717,
+     "fn": 10284
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.0013999066728884741,
+     "known_attack_recall": 0.6600008349684799,
+     "benign_fpr": 0.0010081654249310015,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.0013999066728884741
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139717,
+      "malicious": 3,
+      "suspicious": 138,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 278,
+      "malicious": 10,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 686,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 4393,
+      "malicious": 4627,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 2632,
+      "malicious": 11133,
+      "suspicious": 5,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 154,
+      "malicious": 22,
+      "suspicious": 3,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 2140,
+      "malicious": 0,
+      "suspicious": 3,
+      "unknown": 0
+     }
+    }
+   },
+   "escalation@uncalibrated": {
+    "params": {
+     "s": 0.9990418853408457,
+     "lo": 0.9,
+     "a": 0.9901185488137969,
+     "a_hi": 0.9901185488137969,
+     "t": 0.9945802170773212
+    },
+    "val_fpr": 0.005033677015258333,
+    "test": {
+     "f1": 0.9774754981563915,
+     "precision": 0.9746637710976492,
+     "recall": 0.9803034947884733,
+     "fpr": 0.004754822748788056,
+     "accuracy": 0.9928956216782964,
+     "tp": 25582,
+     "fp": 665,
+     "tn": 139193,
+     "fn": 514
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.7900139990667289,
+     "known_attack_recall": 0.9973281008641923,
+     "benign_fpr": 0.004754822748788056,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.7900139990667289
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139193,
+      "malicious": 127,
+      "suspicious": 538,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 31,
+      "malicious": 257,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 4,
+      "malicious": 682,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 3,
+      "malicious": 9018,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 14,
+      "malicious": 13755,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 11,
+      "malicious": 167,
+      "suspicious": 1,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 450,
+      "malicious": 1674,
+      "suspicious": 19,
+      "unknown": 0
+     }
+    }
+   },
+   "escalation@0.01": {
+    "params": {
+     "s": 0.995,
+     "lo": 0.9,
+     "a": 0.995,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.0067783037080467335,
+    "test": {
+     "f1": 0.9786719561726646,
+     "precision": 0.965125377249525,
+     "recall": 0.9926042305334151,
+     "fpr": 0.0066925023952866475,
+     "accuracy": 0.9931969099871049,
+     "tp": 25903,
+     "fp": 936,
+     "tn": 138922,
+     "fn": 193
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.9132057862809146,
+     "known_attack_recall": 0.9997077610320211,
+     "benign_fpr": 0.0066925023952866475,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.9132057862809146
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138922,
+      "malicious": 694,
+      "suspicious": 242,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 3,
+      "malicious": 285,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 1,
+      "malicious": 685,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 2,
+      "malicious": 9019,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 0,
+      "malicious": 13770,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 0,
+      "malicious": 7,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 1,
+      "malicious": 178,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 186,
+      "malicious": 1957,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "escalation@0.001": {
+    "params": {
+     "s": 0.9995,
+     "lo": 0.99,
+     "a": 0.9995,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.0005434083141472064,
+    "test": {
+     "f1": 0.95316,
+     "precision": 0.9968624497991968,
+     "recall": 0.9131284488044145,
+     "fpr": 0.0005362582047505327,
+     "accuracy": 0.9858876556154115,
+     "tp": 23829,
+     "fp": 75,
+     "tn": 139783,
+     "fn": 2267
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.036864209052729816,
+     "known_attack_recall": 0.9915250699286102,
+     "benign_fpr": 0.0005362582047505327,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.036864209052729816
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139783,
+      "malicious": 61,
+      "suspicious": 14,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 98,
+      "malicious": 190,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 8,
+      "malicious": 678,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 10,
+      "malicious": 9011,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 70,
+      "malicious": 13700,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 16,
+      "malicious": 163,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 2064,
+      "malicious": 79,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "override@uncalibrated": {
+    "params": {
+     "s": 0.9990418853408457,
+     "lo": 0.9,
+     "a": 0.9901185488137969,
+     "a_hi": 0.9901185488137969,
+     "t": 0.9945802170773212
+    },
+    "val_fpr": 0.01081096540777074,
+    "test": {
+     "f1": 0.9639217016145745,
+     "precision": 0.9480784197457659,
+     "recall": 0.9803034947884733,
+     "fpr": 0.01001730326473995,
+     "accuracy": 0.9884606577726358,
+     "tp": 25582,
+     "fp": 1401,
+     "tn": 138457,
+     "fn": 514
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.7900139990667289,
+     "known_attack_recall": 0.9973281008641923,
+     "benign_fpr": 0.01001730326473995,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.7900139990667289
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138457,
+      "malicious": 127,
+      "suspicious": 0,
+      "unknown": 1274
+     },
+     "Botnet": {
+      "benign": 31,
+      "malicious": 257,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 4,
+      "malicious": 682,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 3,
+      "malicious": 9018,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 14,
+      "malicious": 13755,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 11,
+      "malicious": 167,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "WebAttack": {
+      "benign": 450,
+      "malicious": 1674,
+      "suspicious": 0,
+      "unknown": 19
+     }
+    }
+   },
+   "override@0.01": {
+    "params": {
+     "s": 0.995,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.995,
+     "t": 1.0
+    },
+    "val_fpr": 0.009781349654649716,
+    "test": {
+     "f1": 0.9719335109376759,
+     "precision": 0.9521061530544733,
+     "recall": 0.9926042305334151,
+     "fpr": 0.009316592543865921,
+     "accuracy": 0.9909854538004508,
+     "tp": 25903,
+     "fp": 1303,
+     "tn": 138555,
+     "fn": 193
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.9132057862809146,
+     "known_attack_recall": 0.9997077610320211,
+     "benign_fpr": 0.009316592543865921,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.9132057862809146
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138555,
+      "malicious": 694,
+      "suspicious": 0,
+      "unknown": 609
+     },
+     "Botnet": {
+      "benign": 3,
+      "malicious": 285,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 1,
+      "malicious": 685,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 2,
+      "malicious": 9019,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 0,
+      "malicious": 13770,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 0,
+      "malicious": 7,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 1,
+      "malicious": 178,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 186,
+      "malicious": 1957,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "override@0.001": {
+    "params": {
+     "s": 0.9995,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.9995,
+     "t": 1.0
+    },
+    "val_fpr": 0.000958114659154285,
+    "test": {
+     "f1": 0.9514094066916873,
+     "precision": 0.9930405067511252,
+     "recall": 0.9131284488044145,
+     "fpr": 0.0011940682692445194,
+     "accuracy": 0.985333285127204,
+     "tp": 23829,
+     "fp": 167,
+     "tn": 139691,
+     "fn": 2267
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.036864209052729816,
+     "known_attack_recall": 0.9915250699286102,
+     "benign_fpr": 0.0011940682692445194,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.036864209052729816
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139691,
+      "malicious": 61,
+      "suspicious": 0,
+      "unknown": 106
+     },
+     "Botnet": {
+      "benign": 98,
+      "malicious": 190,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 8,
+      "malicious": 678,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 10,
+      "malicious": 9011,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 70,
+      "malicious": 13700,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 16,
+      "malicious": 163,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 2064,
+      "malicious": 79,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "supervised_only@uncalibrated": {
+    "params": {
+     "s": 0.9990418853408457,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.000958114659154285,
+    "test": {
+     "f1": 0.98721612853391,
+     "precision": 0.9950560573030208,
+     "recall": 0.9794987737584304,
+     "fpr": 0.0009080638933775687,
+     "accuracy": 0.9960109427913759,
+     "tp": 25561,
+     "fp": 127,
+     "tn": 139731,
+     "fn": 535
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.7811479234717685,
+     "known_attack_recall": 0.9972446040161984,
+     "benign_fpr": 0.0009080638933775687,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.7811479234717685
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139731,
+      "malicious": 127,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 31,
+      "malicious": 257,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 4,
+      "malicious": 682,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 3,
+      "malicious": 9018,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 15,
+      "malicious": 13755,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 12,
+      "malicious": 167,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 469,
+      "malicious": 1674,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "supervised_only@0.01": {
+    "params": {
+     "s": 0.99,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.00999585293654993,
+    "test": {
+     "f1": 0.9714853117505995,
+     "precision": 0.9504032258064516,
+     "recall": 0.9935239117106069,
+     "fpr": 0.00967409801369961,
+     "accuracy": 0.9908287838798703,
+     "tp": 25927,
+     "fp": 1353,
+     "tn": 138505,
+     "fn": 169
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.923005132991134,
+     "known_attack_recall": 0.9998330063040121,
+     "benign_fpr": 0.00967409801369961,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.923005132991134
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138505,
+      "malicious": 1353,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 1,
+      "malicious": 287,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 1,
+      "malicious": 685,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 1,
+      "malicious": 9020,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 0,
+      "malicious": 13770,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 0,
+      "malicious": 7,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 1,
+      "malicious": 178,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 165,
+      "malicious": 1978,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "supervised_only@0.001": {
+    "params": {
+     "s": 0.999,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 1.0,
+     "t": 1.0
+    },
+    "val_fpr": 0.0009867150967409802,
+    "test": {
+     "f1": 0.9871970647871006,
+     "precision": 0.9950173225894352,
+     "recall": 0.9794987737584304,
+     "fpr": 0.0009152140027742424,
+     "accuracy": 0.9960049170251998,
+     "tp": 25561,
+     "fp": 128,
+     "tn": 139730,
+     "fn": 535
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.7811479234717685,
+     "known_attack_recall": 0.9972446040161984,
+     "benign_fpr": 0.0009152140027742424,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.7811479234717685
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139730,
+      "malicious": 128,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Botnet": {
+      "benign": 31,
+      "malicious": 257,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "BruteForce": {
+      "benign": 4,
+      "malicious": 682,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 3,
+      "malicious": 9018,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DoS": {
+      "benign": 15,
+      "malicious": 13755,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 2,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "Infiltration": {
+      "benign": 1,
+      "malicious": 6,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "PortScan": {
+      "benign": 12,
+      "malicious": 167,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 469,
+      "malicious": 1674,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   },
+   "anomaly_only@uncalibrated": {
+    "params": {
+     "s": 2.0,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.9901185488137969,
+     "t": 1.0
+    },
+    "val_fpr": 0.00988145118620315,
+    "test": {
+     "f1": 0.7052312931605336,
+     "precision": 0.9210526315789473,
+     "recall": 0.5713519313304721,
+     "fpr": 0.009137839808949076,
+     "accuracy": 0.9248948503802259,
+     "tp": 14910,
+     "fp": 1278,
+     "tn": 138580,
+     "fn": 11186
+    },
+    "unseen": {
+     "unseen_detection_rate": 0.008866075594960336,
+     "known_attack_recall": 0.6216757817392393,
+     "benign_fpr": 0.009137839808949076,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.008866075594960336
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138580,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 1278
+     },
+     "Botnet": {
+      "benign": 278,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 10
+     },
+     "BruteForce": {
+      "benign": 686,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 5002,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 4019
+     },
+     "DoS": {
+      "benign": 2930,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 10840
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 2
+     },
+     "Infiltration": {
+      "benign": 4,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 3
+     },
+     "PortScan": {
+      "benign": 162,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 17
+     },
+     "WebAttack": {
+      "benign": 2124,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 19
+     }
+    }
+   },
+   "anomaly_only@0.01": {
+    "params": {
+     "s": 2.0,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.99,
+     "t": 1.0
+    },
+    "val_fpr": 0.00999585293654993,
+    "test": {
+     "f1": 0.7061211963834659,
+     "precision": 0.9195204426683061,
+     "recall": 0.5731146535867566,
+     "fpr": 0.009359493200245964,
+     "accuracy": 0.9249852368728684,
+     "tp": 14956,
+     "fp": 1309,
+     "tn": 138549,
+     "fn": 11140
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.008866075594960336,
+     "known_attack_recall": 0.6235962092431011,
+     "benign_fpr": 0.009359493200245964,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.008866075594960336
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 138549,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 1309
+     },
+     "Botnet": {
+      "benign": 278,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 10
+     },
+     "BruteForce": {
+      "benign": 686,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 4999,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 4022
+     },
+     "DoS": {
+      "benign": 2887,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 10883
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 2
+     },
+     "Infiltration": {
+      "benign": 4,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 3
+     },
+     "PortScan": {
+      "benign": 162,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 17
+     },
+     "WebAttack": {
+      "benign": 2124,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 19
+     }
+    }
+   },
+   "anomaly_only@0.001": {
+    "params": {
+     "s": 2.0,
+     "lo": 1.0,
+     "a": 1.0,
+     "a_hi": 0.999,
+     "t": 1.0
+    },
+    "val_fpr": 0.0009867150967409802,
+    "test": {
+     "f1": 0.3985487362419586,
+     "precision": 0.9750857824854543,
+     "recall": 0.25045984058859594,
+     "fpr": 0.0011940682692445194,
+     "accuracy": 0.8811297106427082,
+     "tp": 6536,
+     "fp": 167,
+     "tn": 139691,
+     "fn": 19560
+    },
+    "reliable": true,
+    "unseen": {
+     "unseen_detection_rate": 0.0,
+     "known_attack_recall": 0.2728676992443535,
+     "benign_fpr": 0.0011940682692445194,
+     "per_withheld": {
+      "WebAttack": {
+       "n": 2143,
+       "detection_rate": 0.0
+      }
+     }
+    },
+    "states_by_category": {
+     "Benign": {
+      "benign": 139691,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 167
+     },
+     "Botnet": {
+      "benign": 281,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 7
+     },
+     "BruteForce": {
+      "benign": 686,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "DDoS": {
+      "benign": 7418,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 1603
+     },
+     "DoS": {
+      "benign": 8847,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 4923
+     },
+     "Heartbleed": {
+      "benign": 0,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 2
+     },
+     "Infiltration": {
+      "benign": 6,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 1
+     },
+     "PortScan": {
+      "benign": 179,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 0
+     },
+     "WebAttack": {
+      "benign": 2143,
+      "malicious": 0,
+      "suspicious": 0,
+      "unknown": 0
+     }
+    }
+   }
+  },
+  "pairs": {
+   "xgboost+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9774637776980184,
+      "precision": 0.9638985134682017,
+      "recall": 0.9914163090128756,
+      "fpr": 0.0069284560053768825,
+      "accuracy": 0.99281126095183,
+      "tp": 25872,
+      "fp": 969,
+      "tn": 138889,
+      "fn": 224
+     },
+     "unseen_detection_rate": 0.8992067195520299
+    }
+   },
+   "xgboost+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9777038772579548,
+      "precision": 0.9643655881914418,
+      "recall": 0.9914163090128756,
+      "fpr": 0.006835504583220123,
+      "accuracy": 0.9928895959121202,
+      "tp": 25872,
+      "fp": 956,
+      "tn": 138902,
+      "fn": 224
+     },
+     "unseen_detection_rate": 0.8992067195520299
+    }
+   },
+   "xgboost+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9775007084159819,
+      "precision": 0.9639703416669771,
+      "recall": 0.9914163090128756,
+      "fpr": 0.006914155786583534,
+      "accuracy": 0.9928233124841823,
+      "tp": 25872,
+      "fp": 967,
+      "tn": 138891,
+      "fn": 224
+     },
+     "unseen_detection_rate": 0.8992067195520299
+    }
+   },
+   "lightgbm+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9772504338640308,
+      "precision": 0.9623643929261406,
+      "recall": 0.9926042305334151,
+      "fpr": 0.0072430608188305285,
+      "accuracy": 0.9927329259915398,
+      "tp": 25903,
+      "fp": 1013,
+      "tn": 138845,
+      "fn": 193
+     },
+     "unseen_detection_rate": 0.9132057862809146
+    }
+   },
+   "lightgbm+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9773241774826441,
+      "precision": 0.9625074316290131,
+      "recall": 0.9926042305334151,
+      "fpr": 0.007214460381243833,
+      "accuracy": 0.9927570290562445,
+      "tp": 25903,
+      "fp": 1009,
+      "tn": 138849,
+      "fn": 193
+     },
+     "unseen_detection_rate": 0.9132057862809146
+    }
+   },
+   "lightgbm+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9771767013731704,
+      "precision": 0.962221396731055,
+      "recall": 0.9926042305334151,
+      "fpr": 0.007271661256417223,
+      "accuracy": 0.9927088229268352,
+      "tp": 25903,
+      "fp": 1017,
+      "tn": 138841,
+      "fn": 193
+     },
+     "unseen_detection_rate": 0.9132057862809146
+    }
+   },
+   "random_forest+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9738607798295186,
+      "precision": 0.9608398910976019,
+      "recall": 0.9872394236664623,
+      "fpr": 0.007507614866507458,
+      "accuracy": 0.9916663653783578,
+      "tp": 25763,
+      "fp": 1050,
+      "tn": 138808,
+      "fn": 333
+     },
+     "unseen_detection_rate": 0.8544097060195986
+    }
+   },
+   "random_forest+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9740817059568596,
+      "precision": 0.9612701018618708,
+      "recall": 0.9872394236664623,
+      "fpr": 0.007421813553747372,
+      "accuracy": 0.9917386745724719,
+      "tp": 25763,
+      "fp": 1038,
+      "tn": 138820,
+      "fn": 333
+     },
+     "unseen_detection_rate": 0.8544097060195986
+    }
+   },
+   "random_forest+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.973823968550963,
+      "precision": 0.9607682267387656,
+      "recall": 0.9872394236664623,
+      "fpr": 0.007521915085300805,
+      "accuracy": 0.9916543138460056,
+      "tp": 25763,
+      "fp": 1052,
+      "tn": 138806,
+      "fn": 333
+     },
+     "unseen_detection_rate": 0.8544097060195986
+    }
+   },
+   "logistic_regression+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8296916832196217,
+      "precision": 0.9502472799208704,
+      "recall": 0.7362814224402208,
+      "fpr": 0.007193010053053812,
+      "accuracy": 0.9524687564023766,
+      "tp": 19214,
+      "fp": 1006,
+      "tn": 138852,
+      "fn": 6882
+     },
+     "unseen_detection_rate": 0.0004666355576294914
+    }
+   },
+   "logistic_regression+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8269172607474616,
+      "precision": 0.9477567594334951,
+      "recall": 0.7334074187614961,
+      "fpr": 0.0075433654134908264,
+      "accuracy": 0.9517215613965315,
+      "tp": 19139,
+      "fp": 1055,
+      "tn": 138803,
+      "fn": 6957
+     },
+     "unseen_detection_rate": 0.0004666355576294914
+    }
+   },
+   "logistic_regression+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.8285510719606192,
+      "precision": 0.9489144948321052,
+      "recall": 0.7352851011649295,
+      "fpr": 0.007386063006764003,
+      "accuracy": 0.9521493907950396,
+      "tp": 19188,
+      "fp": 1033,
+      "tn": 138825,
+      "fn": 6908
+     },
+     "unseen_detection_rate": 0.0004666355576294914
+    }
+   },
+   "mlp+autoencoder": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9031475038433531,
+      "precision": 0.9564695801199657,
+      "recall": 0.855456774984672,
+      "fpr": 0.00726451114702055,
+      "accuracy": 0.9711486315485014,
+      "tp": 22324,
+      "fp": 1016,
+      "tn": 138842,
+      "fn": 3772
+     },
+     "unseen_detection_rate": 0.003733084461035931
+    }
+   },
+   "mlp+isolation_forest": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9030978733736671,
+      "precision": 0.9567416934619507,
+      "recall": 0.8551502145922747,
+      "fpr": 0.007214460381243833,
+      "accuracy": 0.9711426057823253,
+      "tp": 22316,
+      "fp": 1009,
+      "tn": 138849,
+      "fn": 3780
+     },
+     "unseen_detection_rate": 0.003733084461035931
+    }
+   },
+   "mlp+one_class_svm": {
+    "rule_based@0.01": {
+     "test": {
+      "f1": 0.9031801262340184,
+      "precision": 0.9565906753513884,
+      "recall": 0.8554184549356223,
+      "fpr": 0.0072430608188305285,
+      "accuracy": 0.9711606830808537,
+      "tp": 22323,
+      "fp": 1013,
+      "tn": 138845,
+      "fn": 3773
+     },
+     "unseen_detection_rate": 0.003733084461035931
+    }
+   }
+  },
+  "unseen_detection_rate": 0.9132057862809146,
+  "unseen": {
+   "unseen_detection_rate": 0.9132057862809146,
+   "known_attack_recall": 0.9997077610320211,
+   "benign_fpr": 0.0072430608188305285,
+   "per_withheld": {
+    "WebAttack": {
+     "n": 2143,
+     "detection_rate": 0.9132057862809146
+    }
+   }
+  }
+ },
+ "meta": {
+  "hardware": {
+   "platform": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.10",
+   "cpu_logical": 16,
+   "cpu_physical": 8,
+   "ram_gb": 25.4,
+   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU (9 GB)",
+   "libs": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0"
+   },
+   "torch": "2.11.0+cu128",
+   "deep_available": true,
+   "devices": [
+    "cpu",
+    "cuda"
+   ],
+   "deep_note": null
+  },
+  "n_val": 81906,
+  "n_test": 165954
+ },
+ "created_at": "2026-12-16T14:40:43.033681+00:00",
+ "updated_at": "2026-12-16T14:40:43.033681+00:00"
+}

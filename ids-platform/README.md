@@ -213,8 +213,8 @@ is left empty with the reason, never approximated.
 
 Each detector's numbers come from its test split: traffic it never trained, tuned or calibrated on. Metrics: F1,
 precision, recall (share of attacks caught), false-alarm rate (FPR: share of benign rows flagged), ROC-AUC and PR-AUC,
-and recall at a fixed 1% and 0.1% FPR. **Bold** marks the best value in each column. The project's own hybrid
-detector (Phase 6) is not built yet, so these tables compare the 15 baselines.
+and recall at a fixed 1% and 0.1% FPR. **Bold** marks the best value in each column. These tables compare the 15
+baselines; the project's own hybrid detector has its own section below.
 
 Values are never rounded in a model's favour. Scores are cut to the digits shown, and false-alarm rates, times and
 sizes are rounded up. They can therefore differ from the website in the last digit, because the website rounds.
@@ -358,9 +358,70 @@ second dataset.
 - **Another network.** Two datasets recorded on different networks years apart share only a few measurements, and
   their benign traffic differs too.
 
+### The hybrid detector (Phase 6)
+
+The hybrid pairs one supervised model with one benign-only anomaly detector, both already trained on the same split
+(nothing is retrained). Both scores are put on one scale: the share of normal validation traffic that scores lower.
+A fusion rule then gives every flow one of four verdicts:
+- **malicious:** the supervised model is confident it is an attack;
+- **suspicious:** the supervised model is unsure and the anomaly score is high;
+- **unknown anomalous candidate:** the supervised model says normal, but the anomaly score is very high;
+- **benign:** everything else.
+
+Suspicious and unknown flows raise an alarm, but they are reported as candidates, not confirmed attacks. Three other
+fusion rules are compared:
+- **confidence escalation:** the anomaly detector is asked only about flows the supervised model is unsure of;
+- **anomaly override:** a very high anomaly score always raises an alarm;
+- **weighted score:** the average of the two scaled scores.
+
+**Calibration** uses validation data only: the 1% false-alarm budget is split evenly between the two parts. Validation
+cannot contain the hidden attack types, so an optimiser would always give the whole budget to the supervised model.
+The supervised model and the anomaly detector of the pair were chosen before any test data was seen: the best
+validation F1 and the best validation ROC-AUC on the baseline split. All 15 pairs are evaluated and stored with each
+record.
+
+Each row below is evaluated on the same test rows. "Alone" rows get the whole 1% budget. The first row is the supervised
+model at its usual 0.5 threshold, for reference; **bold** compares the rows below it.
+
+**UNSW-NB15**
+
+<!-- results:hybrid_unsw -->
+| Detector | F1 | Attacks caught | False alarms | Unseen attacks caught (mean of 9 folds) | False alarms (LOACO mean) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| XGBoost alone, default threshold | 0.9428 | 95.12% | 7.17% | 88.08% | 6.81% |
+| XGBoost alone | **0.8705** | **77.65%** | 0.81% | **71.27%** | 0.85% |
+| Autoencoder alone | 0.4031 | 25.48% | 1.05% | 24.66% | 1.21% |
+| **Hybrid, rule-based (ours)** | 0.8427 | 73.24% | 0.61% | 70.19% | 0.69% |
+| Hybrid, confidence escalation | 0.8437 | 73.34% | **0.56%** | 70.52% | **0.57%** |
+| Hybrid, anomaly override | 0.8422 | 73.37% | 0.92% | 70.88% | 0.90% |
+| Hybrid, weighted score | 0.6993 | 54.21% | 0.89% | 62.60% | 0.93% |
+<!-- /results:hybrid_unsw -->
+
+**CIC-IDS2017** (sampled, as above)
+
+<!-- results:hybrid_cic -->
+| Detector | F1 | Attacks caught | False alarms | Unseen attacks caught (mean of 7 folds) | False alarms (LOACO mean) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| LightGBM alone, default threshold | 0.9961 | 99.83% | 0.11% | 25.14% | 0.09% |
+| LightGBM alone | 0.9739 | **99.97%** | 0.93% | 43.06% | 0.95% |
+| Autoencoder alone | 0.7477 | 62.92% | 0.94% | 28.00% | 0.94% |
+| **Hybrid, rule-based (ours)** | 0.9801 | 99.96% | 0.71% | 47.32% | 0.71% |
+| Hybrid, confidence escalation | **0.9815** | 99.96% | **0.65%** | 46.99% | **0.66%** |
+| Hybrid, anomaly override | 0.9742 | 99.96% | 0.92% | **48.22%** | 0.92% |
+| Hybrid, weighted score | 0.8448 | 77.20% | 0.97% | 32.08% | 0.95% |
+<!-- /results:hybrid_cic -->
+
+**What this shows.** On CIC-IDS2017, where unseen attack types are hardest, the hybrid catches more of them than the
+supervised model alone at the same false-alarm budget. On UNSW-NB15 the anomaly detector is weak, and the hybrid
+does not beat the supervised model alone. The hybrid helps only as much as its anomaly detector separates new attacks
+from normal traffic. Cross-dataset runs of the hybrid are not done yet.
+
+Re-run it with `backend\scripts\run_hybrid.py`. It needs the prepared splits in `cache/`, so it works only on the
+machine that trained the models.
+
 ### Design choices
 
-No ablation study has been run yet. These choices shape every result, and each is a setting that can be changed in
+Apart from the hybrid's ablation above, no ablation study has been run yet. These choices shape every result, and each is a setting that can be changed in
 the Research lab:
 
 | Choice | Why |
@@ -549,7 +610,7 @@ cd backend
 .venv/bin/python -m pytest -q            # macOS / Linux
 ```
 
-188 tests on small synthetic datasets with the real column layouts (about 1.5 minutes). They cover:
+204 tests on small synthetic datasets with the real column layouts (about 1.5 minutes). They cover:
 - ingestion and validation;
 - label mapping;
 - leakage-safe preprocessing, including that hidden attack rows never reach training;
@@ -558,7 +619,8 @@ cd backend
 - resumable deep training;
 - the file store;
 - the HTTP API;
-- the website backend: the demo against stored records, edge cases, the read-only mode, and a fresh clone without `cache/`.
+- the website backend: the demo against stored records, edge cases, the read-only mode, and a fresh clone without `cache/`;
+- the hybrid: its decision states, that calibration keeps validation false alarms within budget, and that it never reads the test split.
 
 ### Tech stack
 
@@ -576,8 +638,9 @@ cd backend
   model; richer feature alignment is future work.
 - **One seed.** Results come from one seed and one machine. There are no repeated runs or significance tests yet
   (planned in Phase 7, together with explanations of individual decisions).
-- **Planned phases.** A hybrid detector that combines a supervised model with an anomaly detector (Phase 6), and
-  generated reports (Phase 8).
+- **Hybrid scope.** The hybrid is evaluated on the baseline split and on every leave-one-attack-out fold, but not yet
+  across datasets. It has no page on the website yet.
+- **Planned phases.** Generated reports (Phase 8).
 
 ### References
 

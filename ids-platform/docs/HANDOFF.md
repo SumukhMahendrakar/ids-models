@@ -4,8 +4,7 @@ Read this first if you are picking up the project (person or AI agent). It is up
 **Last updated** line says when. The history of *why* things are the way they are is in [DEVLOG.md](DEVLOG.md); the
 user-facing description is in [../README.md](../README.md).
 
-**Last updated:** 2026-12-16, after Phase 5, the presentation site, all 174 experiments and the README
-(branch `v2`, commit after `cf88cc0`).
+**Last updated:** 2026-12-16, after Phase 6 (hybrid detector evaluated on all baseline and LOACO splits).
 
 ## 1. Ground rules (do not break these)
 
@@ -33,8 +32,8 @@ user-facing description is in [../README.md](../README.md).
 | 4 | 6 deep architectures (incl. autoencoder), checkpoints | done |
 | 5 | Anomaly detectors, leave-one-attack-out (LOACO), cross-dataset, Zero-day lab | done |
 | — | Presentation site (Home, Live demo, How it works, Results, Detailed results, About), one-command run, README | done |
-| 6 | **Hybrid detector**, fusion, calibration, ablation | **next, not started** |
-| 7 | Repeated seeds and statistics, SHAP explanations, benchmarking page | not started |
+| 6 | Hybrid detector, fusion, calibration, ablation | done (see `PHASE_6.md`); cross-dataset hybrid and a website page still open |
+| 7 | Repeated seeds and statistics, SHAP explanations, benchmarking page | **next, not started** |
 | 8 | Integration, PDF and CSV reports, final validation | not started |
 
 **Experiments:** 174 completed runs, none failed, all committed in `results/`:
@@ -42,9 +41,9 @@ user-facing description is in [../README.md](../README.md).
 - LOACO: 8 models × 9 attack types (UNSW-NB15) and × 7 attack types (CIC-IDS2017);
 - cross-dataset: 8 models in both directions.
 
-The batches are in `docs/experiments/`. For the numbers, read the README tables or `results/summary.csv`.
+Plus 18 `hybrid` records (one per split; `scripts/run_hybrid.py`, no retraining). The batches are in `docs/experiments/`. For the numbers, read the README tables or `results/summary.csv`.
 
-**Tests:** 188 passing (`cd backend && .venv\Scripts\python -m pytest -q`, about 1.5 minutes).
+**Tests:** 204 passing (`cd backend && .venv\Scripts\python -m pytest -q`, about 1.5 minutes).
 
 ## 3. Project map
 
@@ -63,7 +62,7 @@ The batches are in `docs/experiments/`. For the numbers, read the README tables 
 - **Trainers:** `training/trainer.py` (traditional), `deep_trainer.py`, `anomaly_trainer.py`. All three produce the same
   result schema: metrics, fixed-FPR thresholds, timing and model info.
 - **Model registries:** `models/traditional/registry.py`, `models/deep_learning/`, `models/anomaly_detection/registry.py`.
-  `models/hybrid/` is empty and waiting for Phase 6.
+  `models/hybrid/fusion.py` holds the fusion strategies; `experiments/hybrid.py` evaluates them on saved models.
 - **Site backend:** `services/demo.py` (live demo; a "baseline" is the completed closed-set binary configuration with the
   most models, newest run per model) and `api/site.py` (summary for the charts).
 - **Frontend:** `frontend/src/pages/*.tsx` (one file per page); all API calls in `src/api.ts`. The built site is
@@ -94,51 +93,24 @@ Baseline configuration used for all results:
 - After new runs, regenerate the README tables (`backend/scripts/readme_results.py`; `--check` exits 1 if they are out
   of date) and commit `results/` together with them.
 
-## 5. Next: Phase 6, the hybrid detector (plan from the architecture document)
+## 5. Phase 6 (done) and what is left of it
 
-**Goal:** a supervised plus unsupervised detector that keeps false alarms low while catching attack types absent
-from training. It answers research question 6, and question 7 in part.
+See `PHASE_6.md`. In short:
+- the hybrid is a supervised model plus the autoencoder;
+- four fusion strategies, calibrated on validation with the false-alarm budget split evenly between the two parts;
+- the headline variant is rule-based at 1%;
+- the pair is chosen on closed-set validation.
 
-**Pipeline:**
-1. Common preprocessing.
-2. A supervised model gives benign or known attack, with a confidence.
-3. A benign-trained anomaly detector scores the same sample.
-4. A fusion engine combines the two. Its conceptual rules:
-   - confident benign with a low anomaly score → benign;
-   - confident known attack → malicious;
-   - low confidence with a high anomaly score → suspicious / possibly unseen;
-   - high anomaly score with no matching known attack → unknown anomalous candidate.
+**Results:** on CIC-IDS2017 the hybrid catches more unseen attack types than the supervised model alone at the same
+budget; on UNSW-NB15 it does not. Report this honestly. The README tables are generated.
 
-  Anomalies are not reported as confirmed attacks.
+**Open items** (small, do them before or alongside Phase 7):
+- hybrid on the cross-dataset directions;
+- a Hybrid page on the website (the frontend has no view of `hybrid` records yet; check that the Lab's experiment
+  detail view does not break on them);
+- hybrid inference latency.
 
-**Four fusion strategies to implement:**
-- rule-based;
-- weighted score;
-- confidence-based escalation;
-- threshold-based anomaly override.
-
-All thresholds are calibrated on validation data only, including at the 1% and 0.1% FPR operating points.
-
-**Ablation**, under identical test conditions:
-- supervised alone;
-- unsupervised alone;
-- hybrid without calibration;
-- hybrid with calibration;
-- each fusion strategy.
-
-**Evaluate the hybrid exactly like the baselines:** closed-set, LOACO (the same folds as `docs/experiments/3_*.json` and
-`4_*.json`) and cross-dataset. That way the README's "our method in bold" row can be added. The weak spots it should
-target, visible in the current results:
-- unseen-attack detection on CIC-IDS2017 is far lower than on UNSW-NB15;
-- cross-dataset transfer collapses.
-
-**Suggested shape:**
-- `models/hybrid/` holds the fusion strategies;
-- a `hybrid` experiment type reuses the saved baseline models of the same split, so nothing is retrained unnecessarily;
-- a Hybrid lab page;
-- tests for leakage (no test data in calibration) and for each strategy.
-
-## 6. After that
+## 6. Next
 
 - **Phase 7:** repeated runs over several seeds (store every run, not only averages). Then:
   - mean, standard deviation and confidence intervals;

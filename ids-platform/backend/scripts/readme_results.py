@@ -214,6 +214,35 @@ def blocks(res: dict, db: Store) -> dict[str, str]:
             agg.setdefault(k, []).append(e.duration_s or 0.0)
     out["runtimes"] = table(["Experiment", "Trained on", "Runs", "Recorded compute time (min)"],
                             [[k[1], k[2], str(len(v)), up(sum(v) / 60, 1)] for k, v in sorted(agg.items())], "llrr")
+    # Phase 6 hybrid and its ablation, at the same 1% false-alarm budget (validation-calibrated)
+    labels = [("supervised_only@uncalibrated", "{s} alone, default threshold"), ("supervised_only@0.01", "{s} alone"),
+              ("anomaly_only@0.01", "{a} alone"), ("rule_based@0.01", "**Hybrid, rule-based (ours)**"),
+              ("escalation@0.01", "Hybrid, confidence escalation"), ("override@0.01", "Hybrid, anomaly override"),
+              ("weighted@0.01", "Hybrid, weighted score")]
+    for ds, tag in short.items():
+        hs = db.experiments(types=("hybrid",), dataset_id=ds)
+        base = [h for h in hs if h.config.get("base_type") == "closed_set"]
+        folds = [h for h in hs if h.config.get("base_type") == "loaco"]
+        if not base:
+            continue
+        hb = base[0]
+        s_name, a_name = name(hb.config["supervised"]["model"]), name(hb.config["anomaly"]["model"])
+        mean = lambda xs: (sum(xs) / len(xs)) if xs and None not in xs else None
+        rows = []
+        for key, lab in labels:
+            t = hb.metrics["variants"][key]["test"]
+            rows.append({"label": lab.format(s=s_name, a=a_name), "f1": t["f1"], "recall": t["recall"], "fpr": t["fpr"],
+                         "unseen": mean([f.metrics["variants"][key]["unseen"]["unseen_detection_rate"] for f in folds]),
+                         "lfpr": mean([f.metrics["variants"][key]["test"]["fpr"] for f in folds])})
+        best = bold_best(rows[1:], {"f1": (lambda x: score(x, 4), True), "recall": (lambda x: pct(x, 2), True),
+                                    "fpr": (pct_low, False), "unseen": (lambda x: pct(x, 2), True), "lfpr": (pct_low, False)})
+        body = [[r["label"], score(r["f1"], 4), pct(r["recall"], 2), pct_low(r["fpr"]), pct(r["unseen"], 2), pct_low(r["lfpr"])] if i == 0 else
+                [r["label"]] + [b(f(r[c]), best.get((i - 1, c), False)) for c, f in
+                                (("f1", lambda x: score(x, 4)), ("recall", lambda x: pct(x, 2)), ("fpr", pct_low),
+                                 ("unseen", lambda x: pct(x, 2)), ("lfpr", pct_low))]
+                for i, r in enumerate(rows)]
+        out[f"hybrid_{tag}"] = table(["Detector", "F1", "Attacks caught", "False alarms",
+                                      f"Unseen attacks caught (mean of {len(folds)} folds)", "False alarms (LOACO mean)"], body)
     counts = res["counts"]
     out["counts"] = (f"{counts['experiments_completed']} completed runs of {counts['models']} models on "
                      f"{len(res['datasets'])} datasets" + (f" ({counts['experiments_active']} still running)" if counts["experiments_active"] else ""))
