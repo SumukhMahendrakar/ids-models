@@ -452,10 +452,94 @@ Holm adjustment is applied separately to the metric comparisons and to the row-l
 by true category and for one example per category. The saved test sample caps rows per category.
 Feature attribution describes model behaviour and cannot establish cause.
 
+### Feature selection and calibration (Phase 7)
+
+**What changes when we reduce the inputs?** Each comparison uses the same two trees, datasets and six
+seeds as the repeat study. Each feature method reuses the corresponding full-feature model's tuned
+hyperparameters, class weights and exact split. This isolates the effect of changing the inputs. A new
+search for every method could produce different results.
+
+The training partition alone determines the selected inputs. Variance ranking, mutual information and
+random-forest recursive elimination keep half the encoded columns, rounded down. PCA projects onto the
+same number of components. Correlation filtering drops a column when its absolute correlation with a
+retained column exceeds 0.95. Its output count can vary by seed.
+
+<!-- results:feature_ablation -->
+| Dataset | Model | Method | Mean inputs | Default F1 | F1 SD | Default FPR | Recall at 1% budget | Test FPR at 1% budget |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| UNSW-NB15 | LightGBM | All features | 60.0 | 0.93833 | 0.00231 | 7.919% | 78.206% | 1.044% |
+| UNSW-NB15 | LightGBM | Variance | 30.0 | 0.93526 | 0.00133 | 8.249% | 77.003% | 1.065% |
+| UNSW-NB15 | LightGBM | Correlation | 51.8 | 0.93777 | 0.00237 | 8.122% | 77.836% | 1.089% |
+| UNSW-NB15 | LightGBM | Mutual information | 30.0 | 0.93757 | 0.00200 | 8.207% | 77.732% | 1.062% |
+| UNSW-NB15 | LightGBM | Recursive elimination | 30.0 | 0.93798 | 0.00202 | 8.035% | 78.034% | 1.078% |
+| UNSW-NB15 | LightGBM | PCA | 30.0 | 0.92431 | 0.00143 | 11.314% | 68.894% | 1.064% |
+| UNSW-NB15 | XGBoost | All features | 60.0 | 0.93864 | 0.00244 | 7.913% | 78.777% | 1.044% |
+| UNSW-NB15 | XGBoost | Variance | 30.0 | 0.93527 | 0.00205 | 8.247% | 77.215% | 1.035% |
+| UNSW-NB15 | XGBoost | Correlation | 51.8 | 0.93764 | 0.00267 | 8.157% | 78.054% | 1.035% |
+| UNSW-NB15 | XGBoost | Mutual information | 30.0 | 0.93751 | 0.00228 | 8.077% | 78.009% | 1.046% |
+| UNSW-NB15 | XGBoost | Recursive elimination | 30.0 | 0.93770 | 0.00244 | 7.990% | 78.205% | 1.062% |
+| UNSW-NB15 | XGBoost | PCA | 30.0 | 0.92361 | 0.00154 | 11.162% | 68.851% | 1.038% |
+| CIC-IDS2017 | LightGBM | All features | 69.0 | 0.99645 | 0.00020 | 0.101% | 99.978% | 0.967% |
+| CIC-IDS2017 | LightGBM | Variance | 34.0 | 0.99597 | 0.00022 | 0.120% | 99.980% | 1.000% |
+| CIC-IDS2017 | LightGBM | Correlation | 44.5 | 0.99636 | 0.00020 | 0.105% | 99.981% | 0.976% |
+| CIC-IDS2017 | LightGBM | Mutual information | 34.0 | 0.99475 | 0.00056 | 0.162% | 99.972% | 0.969% |
+| CIC-IDS2017 | LightGBM | Recursive elimination | 34.0 | 0.99601 | 0.00069 | 0.115% | 99.974% | 0.982% |
+| CIC-IDS2017 | LightGBM | PCA | 34.0 | 0.98964 | 0.00081 | 0.278% | 99.820% | 0.977% |
+| CIC-IDS2017 | XGBoost | All features | 69.0 | 0.99642 | 0.00036 | 0.106% | 99.978% | 1.005% |
+| CIC-IDS2017 | XGBoost | Variance | 34.0 | 0.99585 | 0.00034 | 0.127% | 99.982% | 0.984% |
+| CIC-IDS2017 | XGBoost | Correlation | 44.5 | 0.99638 | 0.00031 | 0.108% | 99.981% | 0.990% |
+| CIC-IDS2017 | XGBoost | Mutual information | 34.0 | 0.99343 | 0.00060 | 0.209% | 99.969% | 0.997% |
+| CIC-IDS2017 | XGBoost | Recursive elimination | 34.0 | 0.99589 | 0.00087 | 0.123% | 99.976% | 0.978% |
+| CIC-IDS2017 | XGBoost | PCA | 34.0 | 0.99039 | 0.00074 | 0.254% | 99.835% | 1.000% |
+<!-- /results:feature_ablation -->
+
+**What changes when the alarm threshold moves?** This table holds the full-feature model and scores
+fixed. It compares the default threshold of 0.5 with thresholds chosen on validation to maximise recall
+within each false-positive rate (FPR) budget. The observed test rate can exceed the budget. These are
+decision thresholds. The study does not recalibrate the predicted probabilities.
+
+<!-- results:threshold_ablation -->
+| Dataset | Model | Rule | Validation FPR | Test FPR | Test recall | Test F1 |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: |
+| UNSW-NB15 | LightGBM | Default (0.5) | 7.7697% | 7.9190% | 94.885% | 0.93833 |
+| UNSW-NB15 | LightGBM | 1% FPR | 0.9829% | 1.0439% | 78.206% | 0.87289 |
+| UNSW-NB15 | LightGBM | 0.1% FPR | 0.0964% | 0.1285% | 55.565% | 0.70969 |
+| UNSW-NB15 | XGBoost | Default (0.5) | 7.5834% | 7.9126% | 94.940% | 0.93864 |
+| UNSW-NB15 | XGBoost | 1% FPR | 0.9829% | 1.0439% | 78.777% | 0.87651 |
+| UNSW-NB15 | XGBoost | 0.1% FPR | 0.0964% | 0.1333% | 56.905% | 0.72288 |
+| CIC-IDS2017 | LightGBM | Default (0.5) | 0.1111% | 0.1005% | 99.865% | 0.99645 |
+| CIC-IDS2017 | LightGBM | 1% FPR | 0.9770% | 0.9665% | 99.978% | 0.97292 |
+| CIC-IDS2017 | LightGBM | 0.1% FPR | 0.0973% | 0.0884% | 99.792% | 0.99643 |
+| CIC-IDS2017 | XGBoost | Default (0.5) | 0.1243% | 0.1057% | 99.888% | 0.99642 |
+| CIC-IDS2017 | XGBoost | 1% FPR | 0.9894% | 1.0049% | 99.978% | 0.97188 |
+| CIC-IDS2017 | XGBoost | 0.1% FPR | 0.0968% | 0.0834% | 99.785% | 0.99654 |
+<!-- /results:threshold_ablation -->
+
+Means weight each seed equally. The paired two-sided Wilcoxon tests compare default F1 for each feature
+method against all inputs, then test changes in FPR and recall for both calibration budgets against
+the default on all inputs. Holm adjustment covers each family separately across both models and datasets.
+With only six overlapping splits, these tests have limited power.
+
+<!-- results:ablation_tests -->
+| Holm family | Paired tests | Adjusted p < 0.05 | Smallest adjusted p |
+| :--- | ---: | ---: | ---: |
+| Feature selection | 20 | 0 | 0.6250 |
+| Calibration | 16 | 0 | 0.5000 |
+<!-- /results:ablation_tests -->
+
+All inputs gave the highest mean default F1 in all four model and dataset comparisons. PCA had the
+largest drop. On UNSW-NB15 the 1% budget reduced false alarms and recall. On CIC-IDS2017 it raised
+both because the default false-alarm rate was already below 1%. No difference reached the 5% level
+after Holm adjustment. These comparisons do not establish equivalence.
+
+In **Research lab → Benchmarking → Ablations**, choose a model, threshold and feature method to inspect
+the full comparison. The [individual observations](results/ablation_observations.csv) link every score
+to its run and control. The [paired tests](results/ablation_tests.csv) include mean changes, intervals
+and rank-biserial effects.
+
 ### Design choices
 
-Apart from the hybrid's ablation above, no ablation study has been run yet. These choices shape every result, and each is a setting that can be changed in
-the Research lab:
+The original comparisons use the following settings.
 
 | Choice | Why |
 |:---|:---|
@@ -552,6 +636,8 @@ ids-models/
 │   ├── scripts/
 │   │   ├── reproduce.py          rebuilds the datasets and queues every experiment (--seeds for repeats)
 │   │   ├── run_hybrid.py         evaluates the hybrid on seed 42 splits (no retraining)
+│   │   ├── run_ablations.py      fits the five feature variants for each tree control
+│   │   ├── ablation_results.py   checks all thresholds and exports paired ablations
 │   │   ├── paired_tests.py       verifies paired predictions and saves McNemar tests
 │   │   ├── tree_explanations.py  computes TreeSHAP from the committed demo samples
 │   │   └── readme_results.py     writes the result tables of this README from results/
@@ -593,7 +679,13 @@ ids-models/
    python backend/scripts/reproduce.py --local --only 1,2 --models xgboost,lightgbm --seeds 1,2,3,4,5
    python backend/scripts/paired_tests.py
    python backend/scripts/tree_explanations.py
+   python backend/scripts/run_ablations.py
+   python backend/scripts/ablation_results.py --verify
    ```
+   The ablation runner uses the prepared matrices for all six seeds. It skips completed variants
+   linked to the same control. The verification step replays the saved models on their original validation
+   and test arrays. Use `python backend/scripts/ablation_results.py --check` to check the tables on a
+   clone without training caches.
 5. Regenerate the README tables from the new results.
 
    ```bash
@@ -601,7 +693,9 @@ ids-models/
    backend/.venv/bin/python backend/scripts/readme_results.py         # macOS / Linux
    ```
 
-Elapsed worker time includes data preparation or cache reads, fitting, tuning and scoring.
+Elapsed worker time includes data preparation or cache reads, fitting, tuning and scoring for the original
+batches. Feature ablation times include fitting, scoring and saving the model. The two trees share
+selector fitting and projection time, which is recorded separately in each run and excluded here.
 
 <!-- results:runtimes -->
 | Experiment | Trained on | Runs | Recorded compute time (min) |
@@ -612,6 +706,8 @@ Elapsed worker time includes data preparation or cache reads, fitting, tuning an
 | Leave-one-attack-out | UNSW-NB15 training set | 72 | 5.7 |
 | Cross-dataset | CIC-IDS2017 (all days) | 8 | 1.5 |
 | Cross-dataset | UNSW-NB15 training set | 8 | 0.9 |
+| Feature ablation fits | CIC-IDS2017 (all days) | 60 | 6.2 |
+| Feature ablation fits | UNSW-NB15 training set | 60 | 1.5 |
 <!-- /results:runtimes -->
 
 Runs are deterministic for a given seed on the same hardware and library versions. Every record stores its full
@@ -670,6 +766,7 @@ The backend tests use synthetic data and isolated result folders. They cover
 - the website backend: the demo against stored records, edge cases, the read-only mode, and a fresh clone without `cache/`;
 - hybrid decision states, source-only calibration, transfer caches, batch timing and CSV updates.
 - paired statistics, attribution record IDs and PDF and CSV results exports.
+- train-only feature selection, matched controls and threshold comparisons.
 
 ### Tech stack
 

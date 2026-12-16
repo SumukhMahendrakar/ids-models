@@ -250,7 +250,17 @@ export interface Explanation {
     test_index: number; base: number; margin: number; contributions: number[];
   } }>;
 }
+export interface AblationCell {
+  selection: string; point: string; f1: number; f1_sd: number | null;
+  n_features: number; recall: number; fpr: number; val_fpr: number;
+}
+export interface AblationTest {
+  family: string; model: string; dataset_id: number; selection: string; operating_point: string; metric: string;
+  n: number; mean_delta: number | null; p: number | null; p_holm: number | null;
+}
+type AblationStudy = { dataset_id: number; model: string; seeds: number[]; cells: AblationCell[] };
 export const research = {
+  ablations: () => req<{ studies: AblationStudy[]; tests: AblationTest[] }>("/api/research/ablations"),
   hybrids: () => req<HybridIndex[]>("/api/research/hybrids"),
   benchmark: () => req<Comparison[]>("/api/research/benchmark"),
   explanations: () => req<Explanation[]>("/api/research/explanations"),

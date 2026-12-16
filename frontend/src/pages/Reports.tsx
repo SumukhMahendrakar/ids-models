@@ -4,7 +4,7 @@ import { Card, Empty, ErrorNote, Loading, PageHeader, useData } from "../compone
 
 const labels: Record<string, string> = {
   closed_set: "Closed set, including repeats", loaco: "Leave one category out",
-  cross_dataset: "Cross-dataset transfer", hybrid: "Hybrid evaluations",
+  ablation: "Feature ablation runs", cross_dataset: "Cross-dataset transfer", hybrid: "Hybrid evaluations",
 };
 
 export default function Reports() {
@@ -35,6 +35,7 @@ export default function Reports() {
     <section className="max-w-3xl space-y-2 text-muted">
       <h2 className="text-lg text-ink font-semibold">Reading the results</h2>
       <p>Transfer scores describe the target dataset. Unseen recall covers only categories withheld from training. Missing values appear as blanks in CSV and dashes in PDF.</p>
+      <p>Feature ablation runs use the default threshold. Open <a className="underline text-signal" href="#benchmark">Benchmarking</a> and choose Ablations for the calibrated results and paired tests.</p>
       <p>Hybrid rows use the saved headline variant and reuse two trained models. Explore other operating points in the <a className="text-signal underline" href="#hybrid">Hybrid detector</a>.</p>
     </section>
   </div>;

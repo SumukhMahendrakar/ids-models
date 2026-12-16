@@ -97,7 +97,7 @@ def results(db: Store = Depends(get_store)):
     for g in zeroday.groups(db):
         if g["type"] == "cross_dataset" and g["completed"] and (cross is None or g["completed"] > cross["completed"]):
             cross = g
-    done = db.experiments(status="completed", types=("closed_set", "loaco", "cross_dataset"))   # trained runs only
+    done = db.experiments(status="completed", types=("closed_set", "loaco", "cross_dataset", "ablation"))   # trained runs only
     return {"datasets": sets, "cross": zeroday.group(cross["group_id"], db) | {"completed": cross["completed"], "n": cross["n"]} if cross else None,
             "counts": {"experiments_completed": len(done), "experiments_active": len(db.experiments(status=em.ACTIVE)),
                        "models": len({e.model_name for e in done}), "datasets": len(db.datasets())}}

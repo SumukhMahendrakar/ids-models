@@ -1,0 +1,3 @@
+{"ts": "2026-12-16T16:06:00+00:00", "level": "INFO", "msg": "Matched to aa3c5e4a-5add-4acc-ae46-e7578592c65c, frozen tree settings, variance fitted on training only"}
+{"ts": "2026-12-16T16:06:06+00:00", "level": "INFO", "msg": "LightGBM: fit in 6.4s, peak RSS 1394 MB"}
+{"ts": "2026-12-16T16:06:07+00:00", "level": "INFO", "msg": "Saved 83a36a44-3dbf-4dc9-acbf-65ca55bed104 with 34 features"}

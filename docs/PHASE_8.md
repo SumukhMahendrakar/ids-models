@@ -13,7 +13,8 @@ transfer runs. Hybrid records reuse two fitted components and add no trained mod
 
 The read-only API offers GET /api/research/reports for counts, plus /api/research/reports/csv and
 /api/research/reports/pdf for downloads. The optional kind filter accepts closed_set, loaco,
-cross_dataset or hybrid. The renderer builds downloads in memory.
+cross_dataset, hybrid or ablation. Feature ablation records use the default threshold in these exports.
+The Benchmarking page offers separate CSV downloads for all three thresholds and the paired tests. The renderer builds downloads in memory.
 
 The complete submission report and final validation remain open. Obtain the required list of fifteen
 sections from the owners before drafting the submission. The list is absent from this repository.

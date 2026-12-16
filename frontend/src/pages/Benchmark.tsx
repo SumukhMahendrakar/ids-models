@@ -1,3 +1,4 @@
+import Ablations from "./Ablations";
 import { useState } from "react";
 import { fmtInt, pctF, research, type Comparison, type Metric } from "../api";
 import { Card, Empty, ErrorNote, Loading, PageHeader, SectionTitle, Segmented, useData } from "../components/ui";
@@ -12,20 +13,25 @@ const sides = ["a", "b"] as const;
 export default function Benchmark() {
   const { data, error, retry } = useData(research.benchmark);
   const [id, setId] = useState(0);
+  const [view, setView] = useState("seeds");
   const [metric, setMetric] = useState<Metric>("f1");
   if (error) return <ErrorNote error={error} retry={retry} />;
   if (!data) return <Loading />;
   const d = data.find(item => item.dataset_id === id) ?? data[0];
   return <div className="space-y-6">
-    <PageHeader title="Benchmarking" intro="How stable are the two boosted trees across seeds? Each pair shares the same closed-set split. Each model keeps its baseline training settings. We selected these models after reviewing the original scores." />
+    <PageHeader title="Benchmarking" intro="Compare the two boosted trees on matched closed-set splits, then examine the effects of feature selection and threshold calibration. We chose these models after reviewing the original scores." />
     {d ? <>
       <div className="flex flex-wrap gap-4 items-center">
         <select aria-label="Dataset" className="field max-w-full" value={d.dataset_id} onChange={e => setId(+e.target.value)}>
           {data.map(item => <option key={item.dataset_id} value={item.dataset_id}>{item.dataset}</option>)}
         </select>
-        <Segmented<Metric> label="Test metric" options={metrics} value={metric} onChange={setMetric} />
+        <Segmented label="Comparison" value={view} onChange={setView}
+          options={[{ value: "seeds", label: "Paired seeds" }, { value: "ablations", label: "Ablations" }]} />
       </div>
-      <Study data={d} metric={metric} />
+      {view === "seeds" ? <>
+        <Segmented<Metric> label="Test metric" options={metrics} value={metric} onChange={setMetric} />
+        <Study data={d} metric={metric} />
+      </> : <Ablations dataset={d.dataset_id} />}
     </> : <Empty>No matching closed-set XGBoost and LightGBM runs yet.</Empty>}
   </div>;
 }

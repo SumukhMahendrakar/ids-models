@@ -56,7 +56,7 @@ class Dataset:
 @dataclass
 class Experiment:
     name: str = ""
-    experiment_type: str = "closed_set"   # closed_set | loaco | cross_dataset | hybrid
+    experiment_type: str = "closed_set"   # closed_set | loaco | cross_dataset | hybrid | ablation
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     status: str = "queued"
     dataset_id: int | None = None
@@ -252,7 +252,7 @@ class Store:
     # ------------------------------------------------------------ human-readable export
     SUMMARY_COLS = ("experiment_id", "created_at", "type", "dataset", "model", "family", "task", "withheld", "test_dataset",
                     "f1", "precision", "recall", "fpr", "roc_auc", "pr_auc", "tpr_at_1pct_fpr", "tpr_at_0.1pct_fpr",
-                    "unseen_detection_rate", "cross_f1", "train_s", "latency_ms_single", "size_mb", "seed")
+                    "unseen_detection_rate", "cross_f1", "train_s", "latency_ms_single", "size_mb", "seed", "selection", "n_features", "control_id")
 
     def export_summary(self) -> None:
         """results/summary.csv: one row per completed run, so results can be read without starting the app."""
@@ -273,6 +273,9 @@ class Store:
                    "tpr_at_1pct_fpr": (fx.get("0.01") or {}).get("test_tpr"), "tpr_at_0.1pct_fpr": (fx.get("0.001") or {}).get("test_tpr"),
                    "cross_f1": ((m.get("cross") or {}).get("cross_dataset") or {}).get("f1"),
                    "train_s": (m.get("timing") or {}).get("train_s"), "latency_ms_single": (m.get("timing") or {}).get("latency_ms_single"),
-                   "size_mb": (m.get("model_info") or {}).get("size_mb"), "seed": e.seed}
+                   "size_mb": (m.get("model_info") or {}).get("size_mb"), "seed": e.seed,
+                   "selection": c.get("preprocessing", {}).get("selection"),
+                   "n_features": (e.meta.get("preprocessing_report", {}).get("pipeline") or {}).get("n_selected"),
+                   "control_id": c.get("control_id")}
             w.writerow(["" if row[k] is None else row[k] for k in self.SUMMARY_COLS])
         self._write(self.root / "summary.csv", buf.getvalue())

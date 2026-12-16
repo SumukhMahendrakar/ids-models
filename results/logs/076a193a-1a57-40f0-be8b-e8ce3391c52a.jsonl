@@ -1,0 +1,3 @@
+{"ts": "2026-12-16T16:03:47+00:00", "level": "INFO", "msg": "Matched to d07994e1-da63-4acf-8cc9-f98bd20112fd, frozen tree settings, mutual_info fitted on training only"}
+{"ts": "2026-12-16T16:03:49+00:00", "level": "INFO", "msg": "XGBoost: fit in 1.8s, peak RSS 954 MB"}
+{"ts": "2026-12-16T16:03:50+00:00", "level": "INFO", "msg": "Saved 076a193a-1a57-40f0-be8b-e8ce3391c52a with 30 features"}

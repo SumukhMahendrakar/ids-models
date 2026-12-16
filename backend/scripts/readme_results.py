@@ -217,9 +217,43 @@ def blocks(res: dict, db: Store) -> dict[str, str]:
                                 pct_low(study["metrics"]["fpr"][side]["mean"], 4)])
     out["repeats"] = table(["Dataset", "Model", "Paired seeds", "Mean F1", "F1 SD", "95% t-interval", "Mean FPR"],
                            repeat_rows, "llrrrrr") if repeat_rows else "_No matched runs._"
+    from app.services.ablations import complete_blocks, contrasts, observations, summary
+    observations_all = list(observations(complete_blocks(db)))
+    studies = summary(observations_all)
+    if studies:
+        features, calibration = [], []
+        labels = {"none": "All features", "variance": "Variance", "correlation": "Correlation",
+                  "mutual_info": "Mutual information", "rfe": "Recursive elimination", "pca": "PCA"}
+        rules = {"default": "Default (0.5)", "0.01": "1% FPR", "0.001": "0.1% FPR"}
+        for study in studies:
+            cells = {(r["selection"], r["point"]): r for r in study["cells"]}
+            dataset = study["dataset"].split(" ")[0]
+            model = name(study["model"])
+            for selector, label in labels.items():
+                default, calibrated = cells[selector, "default"], cells[selector, "0.01"]
+                features.append([dataset, model, label, f"{default['n_features']:.1f}",
+                                 score(default["f1"], 5), up(default["f1_sd"], 5), pct_low(default["fpr"], 3),
+                                 pct(calibrated["recall"], 3), pct_low(calibrated["fpr"], 3)])
+            for point, label in rules.items():
+                r = cells["none", point]
+                calibration.append([dataset, model, label, pct_low(r["val_fpr"], 4), pct_low(r["fpr"], 4),
+                                    pct(r["recall"], 3), score(r["f1"], 5)])
+        out["feature_ablation"] = table(["Dataset", "Model", "Method", "Mean inputs", "Default F1", "F1 SD",
+                                         "Default FPR", "Recall at 1% budget", "Test FPR at 1% budget"],
+                                        features, "lllrrrrrr")
+        out["threshold_ablation"] = table(["Dataset", "Model", "Rule", "Validation FPR", "Test FPR", "Test recall", "Test F1"],
+                                          calibration, "lllrrrr")
+        tests = contrasts(observations_all)
+        counts = []
+        for family, label in (("features", "Feature selection"), ("thresholds", "Calibration")):
+            group = [t for t in tests if t["family"] == family and t["p_holm"] is not None]
+            counts.append([label, n(len(group)), n(sum(t["significant"] for t in group)),
+                           up(min((t["p_holm"] for t in group), default=None), 4)])
+        out["ablation_tests"] = table(["Holm family", "Paired tests", "Adjusted p < 0.05", "Smallest adjusted p"], counts)
     # Elapsed worker time includes preparation or reading the cache.
     names = {d.id: d.name for d in db.datasets()}
-    kinds = {"closed_set": "Closed set including repeats", "loaco": "Leave-one-attack-out", "cross_dataset": "Cross-dataset"}
+    kinds = {"closed_set": "Closed set including repeats", "loaco": "Leave-one-attack-out", "cross_dataset": "Cross-dataset",
+             "ablation": "Feature ablation fits"}
     agg: dict[tuple, list] = {}
     for e in db.experiments(status="completed"):
         if e.experiment_type in kinds:

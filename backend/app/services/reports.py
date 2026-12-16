@@ -27,6 +27,8 @@ def result_rows(store: Store, kind: str | None = None) -> list[dict]:
             "experiment_id": e.id, "type": e.experiment_type, "protocol": protocol,
             "train_dataset": names.get(e.dataset_id, e.dataset_id), "test_dataset": names.get(target, target),
             "task": pre.get("task"), "seed": e.seed, "model": model,
+            "selection": pre.get("selection"), "control_id": c.get("control_id"),
+            "n_features": (e.meta.get("preprocessing_report", {}).get("pipeline") or {}).get("n_selected"),
             "operating_point": m.get("headline_variant") if hybrid else "default",
             "withheld": " + ".join(c.get("withheld_categories") or pre.get("withheld_categories") or []),
             **{k: m.get(k) for k in ("f1", "precision", "recall", "fpr", "unseen_detection_rate")},
@@ -81,14 +83,14 @@ def as_pdf(rows):
         for start in range(0, len(records), 21):
             line(35, height - 32, "IDS Research Platform   /   Recorded test results", 11, teal, True)
             line(width - 35, height - 32, f"{len(rows)} records in export   /   Page {pdf.getPageNumber()}", 9, muted, right=True)
-            label = {"closed_set": "Closed set", "loaco": "Leave one attack category out",
+            label = {"ablation": "Feature ablation on the closed set", "closed_set": "Closed set", "loaco": "Leave one attack category out",
                      "cross_dataset": "Cross-dataset transfer"}.get(protocol, protocol)
             title = ("Hybrid   /   " if kind == "hybrid" else "") + label
             line(35, height - 65, title, 19, ink, True)
             line(35, height - 86, f"Train on {train}    /    Test on {target}", 10, limit=770)
             rule = "Rule-based fusion at 1% validation FPR" if rule == "rule_based@0.01" else rule
             line(35, height - 102, f"Task   {task}      /      Operating point   {rule}", 9, muted)
-            for x, heading in [(36, "Run ID"), (105, "Model"), (278, "Withheld category")]:
+            for x, heading in [(36, "Run ID"), (105, "Model"), (278, "Selection (inputs)" if kind == "ablation" else "Withheld category")]:
                 line(x, 465, heading, 9, teal, True)
             columns = [(464, "Seed"), (529, "F1"), (598, "Precision"), (665, "Recall"), (731, "FPR"), (805, "Unseen")]
             for x, heading in columns:
@@ -99,7 +101,8 @@ def as_pdf(rows):
                 pdf.line(35, y + 13, width - 35, y + 13)
                 line(36, y, row["experiment_id"][:8], 9, muted)
                 line(105, y, row["model"] or "-", limit=168)
-                line(278, y, row["withheld"] or "-", limit=145)
+                feature = f"{row['selection']} ({row['n_features']})" if kind == "ablation" else row["withheld"]
+                line(278, y, feature or "-", limit=145)
                 for (x, _), k in zip(columns, ("seed", "f1", "precision", "recall", "fpr", "unseen_detection_rate")):
                     value = row[k]
                     label = "-" if value is None else str(value) if k == "seed" else f"{value:.3%}"

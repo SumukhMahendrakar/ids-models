@@ -4,7 +4,7 @@ Read this first if you are picking up the project (person or AI agent). It is up
 **Last updated** line says when. The history of *why* things are the way they are is in [DEVLOG.md](DEVLOG.md); the
 user-facing description is in [../README.md](../README.md).
 
-**Last updated:** 2026-12-16, Phase 6 closed, approved Phase 7 tree repeats complete and Phase 8 exports available.
+**Last updated:** 2026-12-16, Phase 7 complete, including the feature and threshold ablations. Phase 8 exports are available.
 
 ## 1. Ground rules (do not break these)
 
@@ -32,17 +32,17 @@ user-facing description is in [../README.md](../README.md).
 | 5 | Anomaly detectors, leave-one-attack-out (LOACO), cross-dataset, Zero-day lab | done |
 | — | Presentation site (Home, Live demo, How it works, Results, Detailed results, About), one-command run, README | done |
 | 6 | Hybrid detector, fusion, calibration, ablation | done including transfer, batch timings, Hybrid Lab and monitor |
-| 7 | Repeated seeds and statistics, SHAP explanations, benchmarking page | in progress, see [PHASE_7.md](PHASE_7.md) |
+| 7 | Repeated seeds, statistics, TreeSHAP, benchmarking and ablations | done, see [PHASE_7.md](PHASE_7.md) |
 | 8 | Integration, PDF and CSV reports, final validation | results exports ready, see [PHASE_8.md](PHASE_8.md) |
 
-**Archive** — 214 completed records. All 214 IDs occur once in results/summary.csv.
+**Archive** — 334 completed records. All 334 IDs occur once in results/summary.csv.
 
-- 194 trained runs include 30 original closed-set runs, 20 additional closed-set runs, 128 LOACO folds
-  (8 models on 9 UNSW and 7 CIC categories) and 16 cross-dataset runs.
+- 314 trained runs include 30 original closed-set runs, 20 additional closed-set runs, 120 feature ablation
+  runs, 128 LOACO fits (8 models on 9 UNSW and 7 CIC categories) and 16 cross-dataset runs.
 - 20 hybrid evaluations reuse existing artifacts. These include 2 closed-set splits, 16 LOACO folds and
   both transfer directions. The CIC Botnet record d4fdf5ad is present in both CSV and JSON.
 - The baseline and hybrid tables still use seed 42. The repeat study uses seeds 1, 2, 3, 4, 5 and 42.
-- All 216 backend tests passed on Windows. The production site build includes the new Lab pages.
+- All 224 backend tests passed on Windows. The production site build includes the new Lab pages.
 
 ## 3. Project map
 
@@ -106,7 +106,7 @@ monitor. To recompute the evaluations with the server stopped, run backend/scrip
 the backend environment. It replaces matching records and requires the prepared splits and transfer
 cache. Completed inserts now refresh the summary immediately, including the final replacement.
 
-## 6. Continuing Phases 7 and 8
+## 6. Phase 7 completion and Phase 8 integration
 
 The owners approved five additional seeds on a small subset and results exports. The subset was chosen
 after the original results, so the paired comparison is exploratory. The approved runs are complete.
@@ -117,6 +117,13 @@ Avoid requeuing them unless another reproduction is intended. See the README for
   results/mcnemar.json. It requires the prepared cache.
 - **Explainability** uses results/tree_shap.json from backend/scripts/tree_explanations.py.
   The global, category and example views use sampled test flows and encoded inputs.
+- **Ablations** in Benchmarking compares five feature methods with all inputs and compares the 0.5
+  decision threshold with the 1% and 0.1% validation budgets. See [PHASE_7.md](PHASE_7.md).
+  The 120 fitted variants reuse the tuned settings and splits of 24 tree controls. Calibration reuses
+  the same scores. It adds no trained models. Each ablation JSON has an explicit control ID.
+  The analysis CSVs contain 432 operating points and 36 paired tests. Use
+  `python backend/scripts/ablation_results.py --check` to check both CSVs without training.
+  To rebuild, stop the server and use the README commands, including `--verify` for replay.
 - **Reports** exports CSV and PDF through app/api/research.py. Cross-dataset exports show target
   performance. The full submission report still needs the specified fifteen sections.
 - **Verification** uses the backend virtual environment. Run `python -m pytest -q` in `backend/`,
@@ -126,8 +133,8 @@ Avoid requeuing them unless another reproduction is intended. See the README for
 
 ## 7. Open decisions and next work
 
-- Agree on the feature-selection and calibration ablation matrix and budget for research question 7.
-  Wider seed coverage is outside the current repeat budget.
+- Phase 7 is complete for the two-model closed-set study. Additional models, wider seed coverage and
+  retuning per feature method would be extensions requiring a separate compute decision.
 - Obtain the fifteen required report headings and deadline, then integrate the submission report and
   perform final end-to-end validation on a clean checkout.
 - The license remains undecided. Check the college policy first.

@@ -36,3 +36,10 @@ exports first. The full submission still needs its fifteen required sections. Se
 
 Verification included 216 passing backend tests, the production frontend build, browser checks at
 390 and 1380 pixels, both downloads, a rendered Botnet report page and the generated README check.
+
+## Session 10 — Phase 7 complete
+
+Ran five feature methods against 24 frozen tree controls on both datasets across six seeds. The
+120 new fits and the controls yield 432 observations at three decision thresholds and 36 paired tests.
+Benchmarking now shows both ablations. The README uses generated tables inside the collapsed section.
+All 224 backend tests and the production frontend build passed. See PHASE_7.md for the protocol.
