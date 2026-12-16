@@ -69,7 +69,7 @@ export default function ModelLab({ draft, setDraft }: { draft: Draft; setDraft: 
 
   const toggle = (k: string) => setDraft({ ...draft, models: draft.models.includes(k) ? draft.models.filter((m) => m !== k) : [...draft.models, k] });
   const setParam = (model: string, k: string, v: unknown) => {
-    const algo = [...cat.algorithms, ...cat.deep].find((a) => a.key === model)!;
+    const algo = [...cat.algorithms, ...cat.deep, ...(cat.anomaly ?? [])].find((a) => a.key === model)!;
     const cur = { ...(draft.params[model] ?? {}) };
     if (show(v) === show(algo.defaults[k])) delete cur[k]; else cur[k] = v;
     setDraft({ ...draft, params: { ...draft.params, [model]: cur } });
@@ -77,6 +77,7 @@ export default function ModelLab({ draft, setDraft }: { draft: Draft; setDraft: 
   const setPre = (p: Record<string, unknown>) => setDraft({ ...draft, pre: { ...draft.pre, ...p } });
   const sel = draft.pre.selection ?? "none";
   const nDeep = draft.models.filter((m) => cat.deep.some((a) => a.key === m)).length;
+  const nAnom = draft.models.filter((m) => (cat.anomaly ?? []).some((a) => a.key === m)).length;
 
   return (
     <div className="max-w-5xl">
@@ -84,7 +85,7 @@ export default function ModelLab({ draft, setDraft }: { draft: Draft; setDraft: 
       <p className="mt-2 text-muted max-w-2xl">Choose which algorithms to compare and how features and class imbalance are handled. Every selected model, traditional or deep, receives byte-identical train/validation/test matrices, so differences come from the model alone. Datasets, data budget, tuning and run settings are on the next page.</p>
 
       <section className="mt-6">
-        <h2 className="font-display text-xl font-bold">Traditional algorithms ({draft.models.length - nDeep} selected)</h2>
+        <h2 className="font-display text-xl font-bold">Traditional algorithms ({draft.models.length - nDeep - nAnom} selected)</h2>
         <AlgoList algos={cat.algorithms} draft={draft} toggle={toggle} setParam={setParam} />
       </section>
 
@@ -95,6 +96,14 @@ export default function ModelLab({ draft, setDraft }: { draft: Draft; setDraft: 
           <AlgoList algos={cat.deep} draft={draft} toggle={toggle} setParam={setParam} deep />
         </>)}
       </section>
+
+      {cat.anomaly && cat.anomaly.length > 0 && (
+        <section className="mt-8">
+          <h2 className="font-display text-xl font-bold">Anomaly detectors ({nAnom} selected)</h2>
+          <p className="text-sm text-muted mt-1 max-w-2xl">Trained on benign traffic only and never shown an attack label, so they can flag attacks no model has seen. Their alarm threshold is set so that about 1% of benign validation flows are flagged. Binary task only.</p>
+          <AlgoList algos={cat.anomaly} draft={draft} toggle={toggle} setParam={setParam} />
+        </section>
+      )}
 
       <section className="mt-8 grid sm:grid-cols-2 gap-6 max-w-2xl">
         <div>

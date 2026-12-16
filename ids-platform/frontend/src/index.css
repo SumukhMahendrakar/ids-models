@@ -1,22 +1,51 @@
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
+/* One sans-serif + one monospace font, self-hosted (works offline).
+   One strong accent (--color-signal) marks what the project is about: false-alarm control and unseen attacks.
+   Everything else is muted. Lab pages use the same tokens. */
 @theme {
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --color-ground: #e8ecef;
-  --color-paper: #f6f8f9;
-  --color-ink: #12232b;
-  --color-muted: #5a6b75;
-  --color-rail: #102a33;
-  --color-rail-text: #b9ccd3;
-  --color-signal: #0a7c86;
-  --color-alert: #c77a00;
+  --font-display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  --color-ground: #f4f6f8;      /* page background */
+  --color-paper: #ffffff;       /* cards, inputs */
+  --color-ink: #16232b;         /* text */
+  --color-muted: #5b6b74;       /* secondary text (4.9:1 on ground) */
+  --color-rule: #dde3e8;        /* borders */
+  --color-faint: #eef2f5;       /* subtle fills */
+  --color-signal: #0b6f7a;      /* the accent */
+  --color-signal-soft: #e3f1f2;
+  --color-bar: #a8b4bc;         /* muted chart series */
+  --color-alert: #a86400;
   --color-danger: #b3362b;
-  --color-rule: #c5ced5;
+  --color-danger-soft: #fbeceb;
+  --color-ok: #1f7a4a;
+  --color-ok-soft: #e7f4ec;
+  --color-rail: #ffffff;
+  --color-rail-text: #44545d;
 }
 
-html, body, #root { height: 100%; }
-body { background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); }
+html, body, #root { min-height: 100%; }
+body { background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .num { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+code, kbd, .mono { font-family: var(--font-mono); }
+:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* shared building blocks */
+.card { background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: 10px; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 8px; padding: .55rem 1rem; font-weight: 500; font-size: .9rem; }
+.btn-primary { background: var(--color-signal); color: #fff; }
+.btn-primary:hover { background: #095c65; }
+.btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+.btn-quiet { background: var(--color-paper); border: 1px solid var(--color-rule); color: var(--color-ink); }
+.btn-quiet:hover { background: var(--color-faint); }
+.eyebrow { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); font-weight: 600; }
+.field { background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: 8px; padding: .45rem .65rem; font-size: .9rem; }

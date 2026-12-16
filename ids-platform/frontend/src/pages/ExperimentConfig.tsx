@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, api3, fmtInt, type Catalog, type DatasetSummary, type Estimate } from "../api";
 import type { Draft } from "../App";
 
-const TYPES = [["closed_set", "Closed-set evaluation", true, ""], ["loaco", "Leave-one-attack-class-out", false, "Phase 5"], ["cross", "Cross-dataset evaluation", false, "Phase 5"], ["hybrid", "Hybrid model evaluation", false, "Phase 6"], ["ablation", "Ablation study", false, "Phase 6"]] as const;
+const TYPES = [["closed_set", "Closed-set evaluation", true, ""], ["loaco", "Leave-one-attack-class-out", false, "in the Zero-day lab"], ["cross", "Cross-dataset evaluation", false, "in the Zero-day lab"], ["hybrid", "Hybrid model evaluation", false, "Phase 6"], ["ablation", "Ablation study", false, "Phase 6"]] as const;
 
 export default function ExperimentConfig({ draft }: { draft: Draft }) {
   const [cat, setCat] = useState<Catalog | null>(null);

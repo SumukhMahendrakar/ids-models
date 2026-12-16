@@ -85,9 +85,24 @@ class Store:
         self.settings = settings
         self.root = settings.results_dir
         self._lock = threading.RLock()
-        settings.ensure_dirs()
+        if not settings.read_only:
+            settings.ensure_dirs()
+        self._stamp: tuple = ()
+        self._reload()
+
+    def _reload(self) -> None:
         self._ds: dict[int, Dataset] = {d.id: d for d in self._load_all("datasets", Dataset, _DS_KEYS)}
         self._exp: dict[str, Experiment] = {e.id: e for e in self._load_all("experiments", Experiment, _EXP_KEYS)}
+
+    def _fresh(self) -> None:
+        """Read-only viewers re-read the folder when another process has changed it (cheap: two directory stats)."""
+        if not self.settings.read_only:
+            return
+        stamp = tuple((p.stat().st_mtime_ns if p.exists() else 0) for p in (self.root / "datasets", self.root / "experiments", self.root / "summary.csv"))
+        if stamp != self._stamp:
+            with self._lock:
+                self._reload()
+                self._stamp = stamp
 
     # ------------------------------------------------------------ (de)serialisation
     def _rel(self, p: str | None) -> str | None:
@@ -137,6 +152,8 @@ class Store:
         return out
 
     def _write(self, path: Path, text: str) -> None:
+        if self.settings.read_only:
+            raise PermissionError("This server is a read-only viewer (IDS_READ_ONLY=1): it does not change results.")
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")
         tmp.write_text(text, encoding="utf-8")
@@ -150,10 +167,12 @@ class Store:
 
     # ------------------------------------------------------------ datasets
     def datasets(self) -> list[Dataset]:
+        self._fresh()
         with self._lock:
             return sorted(self._ds.values(), key=lambda d: d.created_at, reverse=True)
 
     def dataset(self, dataset_id: int) -> Dataset | None:
+        self._fresh()
         return self._ds.get(int(dataset_id))
 
     def dataset_by_sha(self, sha: str) -> Dataset | None:
@@ -181,6 +200,7 @@ class Store:
     # ------------------------------------------------------------ experiments
     def experiments(self, *, status: str | tuple | None = None, model: str | None = None, dataset_id: int | None = None,
                     types: tuple | None = None, order: str = "created", limit: int | None = None) -> list[Experiment]:
+        self._fresh()
         with self._lock:
             rows = list(self._exp.values())
         st = (status,) if isinstance(status, str) else status
@@ -190,6 +210,7 @@ class Store:
         return rows[:limit] if limit else rows
 
     def experiment(self, exp_id: str) -> Experiment | None:
+        self._fresh()
         return self._exp.get(exp_id)
 
     def add_experiment(self, e: Experiment) -> Experiment:

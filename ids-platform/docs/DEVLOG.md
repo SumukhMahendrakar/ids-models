@@ -195,3 +195,20 @@ Phase 5: Isolation Forest and One-Class SVM next to the autoencoder, anomaly-sco
 | 6 | **Database removed.** `core/store.py` keeps each dataset/experiment as a JSON file under `results/`, written atomically, paths stored relative to the project folder; `results/summary.csv` is rewritten after every completed run. Models and fitted pipelines moved to `results/`, caches to `cache/`, uploads to `data/`. `scripts/migrate_sqlite_to_files.py` converts an old database | Team decision: results should be plain files anyone can open, commit and share; a clone runs without setting up a database. One process owns the folder, so no locking beyond an in-process lock is needed |
 
 Tests: 180 passing (GPU).
+
+## Session 6: presentation site, CIC-IDS2017, one-command run
+
+| # | What | Why |
+|---|---|---|
+| 1 | `services/demo.py`, `api/site.py`: live demo over the baseline models (loaded once at start-up in a background thread), results summary, status | The presentation pages read every number from `results/` or compute it live; no figure is typed into the frontend |
+| 2 | Frontend: Home, Live demo, How it works, Results, Detailed results, About in front of the existing Research lab; shared `components/ui.tsx` and `charts.tsx`; IBM Plex fonts are self-hosted | One calm presentation layer for the viva; the site works offline |
+| 3 | Zero-day lab page: launch LOACO and cross-dataset batches and read the per-category matrix | Phase 5 UI |
+| 4 | Read-only mode (`IDS_READ_ONLY=1`): writes are refused (except the demo), and the store re-reads `results/` when its folders change | Show the site from a second process while the first is still training |
+| 5 | `run.bat` / `run.sh` / `backend/serve.py`: first-run venv and requirements, then start, then open the browser; reuses a running instance and finds a free port | Cloning and running should be one command |
+| 6 | `frontend/dist` committed; `main.py` serves it with explicit content types (some Windows registries map `.js` to `text/plain`) and an SPA fallback | No Node needed to run |
+| 7 | CIC-IDS2017 (all 8 day files, 2,830,743 rows) loaded as dataset 3, with closed-set, LOACO and cross-dataset batches queued | Second dataset for the generalisation questions |
+| 8 | `app.main.app` is created lazily | Importing `app.main` in tests must never open the real `results/` folder |
+
+| 9 | `results/demo/*.npz`: up to 400 test rows of every category, written when the demo loads the full prepared split | `cache/` is not committed, so a fresh clone would otherwise have no rows to score; about 0.2 MB per dataset. The demo labels these rows "test sample" |
+
+Tests: 188 passing (`tests/test_site.py` adds 9, including a fresh-clone run with `cache/` deleted).

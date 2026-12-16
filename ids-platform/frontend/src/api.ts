@@ -126,7 +126,7 @@ export interface ExperimentDetail extends ExperimentRow {
 export interface EpochMetrics { epoch: number; train_loss: number; val_loss: number; val_f1: number | null; lr: number; seconds: number; improved: boolean }
 export interface LogLine { ts: string; level: string; msg: string; epoch_metrics?: EpochMetrics }
 export interface Algo { key: string; display: string; unsupervised?: boolean; defaults: Record<string, unknown>; random_space: Record<string, string>; weight_mode: string; probabilities: boolean; train_cap: number | null; tune_cap: number; eval_cap: number | null; notes: string; tags: string[] }
-export interface Catalog { algorithms: Algo[]; deep: Algo[]; deep_available: boolean; deep_note: string | null; devices: string[]; data_budgets: { key: string; label: string; max_rows: number | null; note: string }[]; tuning: { methods: string[]; scoring_binary: string[]; scoring_multiclass: string[] } }
+export interface Catalog { algorithms: Algo[]; deep: Algo[]; anomaly?: Algo[]; deep_available: boolean; deep_note: string | null; devices: string[]; data_budgets: { key: string; label: string; max_rows: number | null; note: string }[]; tuning: { methods: string[]; scoring_binary: string[]; scoring_multiclass: string[] } }
 export interface Estimate { rows_used: number; rows_total: number; estimated_peak_ram_gb: number; available_ram_gb: number; total_ram_gb: number; fits: boolean; note: string }
 export interface RunRequest {
   name?: string; dataset_id: number; models: string[]; preprocessing: Partial<PreprocessConfig>;
@@ -148,3 +148,61 @@ export const api3 = {
 export const ACTIVE = ["queued", "running"];
 export const pctF = (x: number | null | undefined, d = 2) => (x === null || x === undefined ? "–" : `${(x * 100).toFixed(d)}%`);
 export const secs = (x: number | null | undefined) => (x === null || x === undefined ? "–" : x < 90 ? `${x.toFixed(1)} s` : `${(x / 60).toFixed(1)} min`);
+
+// ------------------------------------------------------------------ presentation site (api/site.py, api/zeroday.py)
+export interface SiteStatus {
+  state: "starting" | "ready" | "error"; message: string;
+  datasets: { dataset_id: number; name: string; family: string; test_rows: number; sampled?: boolean; categories: Record<string, number>; models: { key: string; display: string; family: string }[] }[];
+}
+export interface Prediction {
+  key: string; display: string; family: string; experiment_id: string; score: number; score_kind: string;
+  thresholds: { default: number; fpr1: number | null }; fpr1_note: string | null; verdict: { default: boolean; fpr1: boolean | null }; ms: number;
+  test_metrics: { f1: number | null; precision: number | null; recall: number | null; fpr: number | null; roc_auc: number | null };
+}
+export interface DemoResult {
+  dataset_id: number; dataset_name: string; index: number; test_rows: number; sampled?: boolean; true_category: string; true_is_attack: boolean;
+  features: { name: string; value: string | number | null }[]; predictions: Prediction[]; source: string;
+}
+export interface ModelRow {
+  key: string; display: string; family: string; experiment_id: string;
+  accuracy: number | null; precision: number | null; recall: number | null; f1: number | null; fpr: number | null; roc_auc: number | null; pr_auc: number | null;
+  tpr_at_1pct_fpr: number | null; fpr_at_1pct_target: number | null; reliable_1pct: boolean | null;
+  "tpr_at_0.1pct_fpr": number | null; "fpr_at_0.1pct_target": number | null; "reliable_0.1pct": boolean | null;
+  train_s: number | null; tuning_s: number | null; latency_ms_single: number | null; throughput: number | null; size_mb: number | null;
+  n_parameters: number | null; device: string | null; train_rows: number | null; test_rows: number | null; tuning: string;
+}
+export interface LoacoCell { experiment_id: string; status: string; progress: number; error: string | null; unseen_detection_rate?: number | null; unseen_at_1pct_fpr?: number | null; known_attack_recall?: number | null; benign_fpr?: number | null; n_unseen?: number | null; high_variance?: boolean | null }
+export interface CrossCell { experiment_id: string; status: string; progress: number; error: string | null; in_dataset?: Record<string, number | null> | null; cross_dataset?: Record<string, number | null>; drop?: Record<string, number | null> | null; per_family?: Record<string, { n: number; flagged_rate: number }> | null; test_rows?: number | null }
+export interface Group {
+  group_id: string; type: "loaco" | "cross_dataset"; label: string | null; models: string[]; columns: string[]; column_labels?: Record<string, string>;
+  cells: Record<string, Record<string, LoacoCell & CrossCell>>; mean_unseen_detection_rate?: Record<string, number | null>; families: Record<string, string>;
+  completed?: number; n?: number;
+}
+export interface GroupSummary { group_id: string; type: "loaco" | "cross_dataset"; label: string | null; created_at: string; n: number; completed: number; active: number; models: string[] }
+export interface SiteResults {
+  datasets: { dataset_id: number; name: string; n_rows: number; row_budget: number | null; seed: number; split_sizes: { train_before_resampling: number; val: number; test: number } | null; models: ModelRow[]; loaco: Group | null }[];
+  cross: Group | null;
+  counts: { experiments_completed: number; experiments_active: number; models: number; datasets: number };
+}
+export interface Categories { dataset_id: number; family: string; categories: { name: string; rows: number; rare: boolean }[]; note: string }
+
+export const site = {
+  status: () => req<SiteStatus>("/api/site/status"),
+  demo: (b: { dataset_id: number; index?: number; category?: string; seed?: number }) => req<DemoResult>("/api/site/demo", json(b)),
+  reload: () => req<{ state: string }>("/api/site/reload", { method: "POST" }),
+  results: () => req<SiteResults>("/api/site/results"),
+  groups: () => req<GroupSummary[]>("/api/zeroday/groups"),
+  group: (id: string) => req<Group>(`/api/zeroday/groups/${id}`),
+  categories: (id: number) => req<Categories>(`/api/zeroday/categories?dataset_id=${id}`),
+  loaco: (b: RunRequest & { folds?: string[][] }) => req<{ group_id: string; experiments: ExperimentRow[] }>("/api/zeroday/loaco", json(b)),
+  cross: (b: RunRequest & { test_dataset_id: number; both_directions: boolean }) => req<{ group_id: string; common_features: string[]; experiments: ExperimentRow[] }>("/api/zeroday/cross", json(b)),
+};
+
+export const FAMILY_LABEL: Record<string, string> = { traditional: "Traditional ML", deep: "Deep learning", anomaly: "Anomaly detection" };
+/** One decimal, but never round a value below 100% up to "100.0%" (0.9996 shows as 99.96%). */
+export const pct1 = (x: number | null | undefined) => {
+  if (x === null || x === undefined) return "–";
+  const p = x * 100;
+  if (p < 100 && p >= 99.95) return `${Math.floor(p * 100) / 100}%`;
+  return `${p.toFixed(1)}%`;
+};

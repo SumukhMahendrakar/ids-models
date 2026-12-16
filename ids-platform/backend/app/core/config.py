@@ -26,6 +26,9 @@ class Settings:
     max_upload_mb: int = field(default_factory=lambda: int(os.getenv("IDS_MAX_UPLOAD_MB", "4096")))
     n_jobs: int = field(default_factory=lambda: int(os.getenv("IDS_N_JOBS", "-1")))          # CPU threads per model
     max_workers: int = field(default_factory=lambda: int(os.getenv("IDS_MAX_WORKERS", "1")))   # concurrent experiments
+    # read-only viewer: never writes results/, never trains; re-reads records another process writes (e.g. a second
+    # server showing the site while the main one trains)
+    read_only: bool = field(default_factory=lambda: os.getenv("IDS_READ_ONLY", "0") == "1")
     profile_chunk_rows: int = 200_000
     preview_max_rows: int = 100
 
