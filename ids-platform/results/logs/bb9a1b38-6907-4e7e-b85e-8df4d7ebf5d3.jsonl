@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:32:43+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:32:43+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all, withheld=['Worms']"}
+{"ts": "2026-12-16T13:32:43+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 75,330, val 10,761, test 21,649"}
+{"ts": "2026-12-16T13:32:43+00:00", "level": "INFO", "msg": "withheld ['Worms']: 127 rows kept out of training/validation (88 from train, 13 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:32:44+00:00", "level": "INFO", "msg": "XGBoost: fit in 1.3s, peak RSS 1833 MB"}
+{"ts": "2026-12-16T13:32:44+00:00", "level": "INFO", "msg": "unseen detection rate (Worms): 100.00% on 127 rows; benign FPR 6.890%"}
+{"ts": "2026-12-16T13:32:44+00:00", "level": "INFO", "msg": "experiment completed in 1.6s"}

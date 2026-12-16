@@ -1,0 +1,8 @@
+{"ts": "2026-12-16T13:11:37+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:11:37+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all"}
+{"ts": "2026-12-16T13:11:37+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 75,418, val 10,774, test 21,548"}
+{"ts": "2026-12-16T13:11:37+00:00", "level": "INFO", "msg": "Support Vector Machine (RBF): training on a class-aware subsample of 50,000 / 75,418 rows (cap 50,000)"}
+{"ts": "2026-12-16T13:11:59+00:00", "level": "INFO", "msg": "Support Vector Machine (RBF): best params {'C': 31.428808908401084, 'gamma': 0.004335281794951566, 'kernel': 'rbf'} (cv f1=0.9136)"}
+{"ts": "2026-12-16T13:12:44+00:00", "level": "INFO", "msg": "Support Vector Machine (RBF): fit in 45.4s, peak RSS 2150 MB"}
+{"ts": "2026-12-16T13:13:05+00:00", "level": "INFO", "msg": "test: F1=0.9209 FPR=16.3134% TPR=0.9827"}
+{"ts": "2026-12-16T13:13:05+00:00", "level": "INFO", "msg": "experiment completed in 87.7s"}

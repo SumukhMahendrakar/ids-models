@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T14:06:05+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T14:06:05+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000, withheld=['Infiltration']"}
+{"ts": "2026-12-16T14:06:05+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 574,815, val 82,116, test 164,269"}
+{"ts": "2026-12-16T14:06:05+00:00", "level": "INFO", "msg": "withheld ['Infiltration']: 36 rows kept out of training/validation (25 from train, 4 from validation), all evaluated in test"}
+{"ts": "2026-12-16T14:06:14+00:00", "level": "INFO", "msg": "XGBoost: fit in 8.6s, peak RSS 2221 MB"}
+{"ts": "2026-12-16T14:06:14+00:00", "level": "INFO", "msg": "unseen detection rate (Infiltration): 0.00% on 36 rows; benign FPR 0.107%"}
+{"ts": "2026-12-16T14:06:14+00:00", "level": "INFO", "msg": "experiment completed in 9.5s"}

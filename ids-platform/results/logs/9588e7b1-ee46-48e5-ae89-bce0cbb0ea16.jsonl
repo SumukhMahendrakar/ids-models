@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:28:24+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:28:24+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all, withheld=['Exploits']"}
+{"ts": "2026-12-16T13:28:24+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 61,527, val 8,790, test 37,423"}
+{"ts": "2026-12-16T13:28:24+00:00", "level": "INFO", "msg": "withheld ['Exploits']: 19,844 rows kept out of training/validation (13,891 from train, 1,984 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:28:24+00:00", "level": "INFO", "msg": "Logistic Regression: fit in 0.4s, peak RSS 2024 MB"}
+{"ts": "2026-12-16T13:28:24+00:00", "level": "INFO", "msg": "unseen detection rate (Exploits): 93.25% on 19,844 rows; benign FPR 17.971%"}
+{"ts": "2026-12-16T13:28:24+00:00", "level": "INFO", "msg": "experiment completed in 0.5s"}

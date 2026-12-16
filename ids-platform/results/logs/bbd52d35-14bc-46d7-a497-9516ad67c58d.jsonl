@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T14:00:43+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T14:00:43+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000, withheld=['WebAttack']"}
+{"ts": "2026-12-16T14:00:44+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 573,340, val 81,906, test 165,954"}
+{"ts": "2026-12-16T14:00:44+00:00", "level": "INFO", "msg": "withheld ['WebAttack']: 2,143 rows kept out of training/validation (1,500 from train, 214 from validation), all evaluated in test"}
+{"ts": "2026-12-16T14:00:53+00:00", "level": "INFO", "msg": "LightGBM: fit in 9.1s, peak RSS 2186 MB"}
+{"ts": "2026-12-16T14:00:54+00:00", "level": "INFO", "msg": "unseen detection rate (WebAttack): 76.57% on 2,143 rows; benign FPR 0.091%"}
+{"ts": "2026-12-16T14:00:54+00:00", "level": "INFO", "msg": "experiment completed in 10.6s"}

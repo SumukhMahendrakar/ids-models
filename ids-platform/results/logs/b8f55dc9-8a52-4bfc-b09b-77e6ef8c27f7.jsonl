@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:28:57+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:28:57+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all, withheld=['Fuzzers']"}
+{"ts": "2026-12-16T13:28:57+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 64,113, val 9,159, test 34,468"}
+{"ts": "2026-12-16T13:28:57+00:00", "level": "INFO", "msg": "withheld ['Fuzzers']: 16,150 rows kept out of training/validation (11,305 from train, 1,615 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:28:58+00:00", "level": "INFO", "msg": "LightGBM: fit in 0.9s, peak RSS 1883 MB"}
+{"ts": "2026-12-16T13:28:58+00:00", "level": "INFO", "msg": "unseen detection rate (Fuzzers): 17.74% on 16,150 rows; benign FPR 1.368%"}
+{"ts": "2026-12-16T13:28:58+00:00", "level": "INFO", "msg": "experiment completed in 1.3s"}

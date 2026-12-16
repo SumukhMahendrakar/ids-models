@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:13:05+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:13:05+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all"}
+{"ts": "2026-12-16T13:13:05+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 75,418, val 10,774, test 21,548"}
+{"ts": "2026-12-16T13:13:19+00:00", "level": "INFO", "msg": "K-Nearest Neighbours: best params {'n_neighbors': 23, 'p': 1, 'weights': 'distance'} (cv f1=0.9200)"}
+{"ts": "2026-12-16T13:13:19+00:00", "level": "INFO", "msg": "K-Nearest Neighbours: fit in 0.0s, peak RSS 1225 MB"}
+{"ts": "2026-12-16T13:13:36+00:00", "level": "INFO", "msg": "test: F1=0.9238 FPR=11.3413% TPR=0.9489"}
+{"ts": "2026-12-16T13:13:36+00:00", "level": "INFO", "msg": "experiment completed in 31.3s"}

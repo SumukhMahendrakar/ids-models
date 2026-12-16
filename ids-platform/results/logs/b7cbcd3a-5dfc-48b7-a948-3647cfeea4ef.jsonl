@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:33:18+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:33:18+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T13:33:48+00:00", "level": "INFO", "msg": "prepared data built and cached: train 574,840, val 82,120, test 164,240"}
+{"ts": "2026-12-16T13:34:17+00:00", "level": "INFO", "msg": "Random Forest: best params {'max_depth': 17, 'max_features': 'log2', 'min_samples_leaf': 3, 'n_estimators': 199} (cv f1=0.9899)"}
+{"ts": "2026-12-16T13:34:56+00:00", "level": "INFO", "msg": "Random Forest: fit in 39.4s, peak RSS 2530 MB"}
+{"ts": "2026-12-16T13:34:59+00:00", "level": "INFO", "msg": "test: F1=0.9925 FPR=0.1473% TPR=0.9934"}
+{"ts": "2026-12-16T13:34:59+00:00", "level": "INFO", "msg": "experiment completed in 100.7s"}

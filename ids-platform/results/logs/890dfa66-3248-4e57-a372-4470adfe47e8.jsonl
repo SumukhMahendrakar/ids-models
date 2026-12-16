@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:29:33+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:29:33+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all, withheld=['DoS']"}
+{"ts": "2026-12-16T13:29:33+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 72,754, val 10,393, test 24,593"}
+{"ts": "2026-12-16T13:29:33+00:00", "level": "INFO", "msg": "withheld ['DoS']: 3,806 rows kept out of training/validation (2,664 from train, 381 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:29:34+00:00", "level": "INFO", "msg": "LightGBM: fit in 1.1s, peak RSS 1881 MB"}
+{"ts": "2026-12-16T13:29:35+00:00", "level": "INFO", "msg": "unseen detection rate (DoS): 99.42% on 3,806 rows; benign FPR 7.554%"}
+{"ts": "2026-12-16T13:29:35+00:00", "level": "INFO", "msg": "experiment completed in 1.4s"}

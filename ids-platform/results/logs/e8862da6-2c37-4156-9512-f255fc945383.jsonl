@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:30:04+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:30:04+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all, withheld=['Reconnaissance']"}
+{"ts": "2026-12-16T13:30:05+00:00", "level": "INFO", "msg": "prepared data built and cached: train 70,152, val 10,022, test 27,566"}
+{"ts": "2026-12-16T13:30:05+00:00", "level": "INFO", "msg": "withheld ['Reconnaissance']: 7,522 rows kept out of training/validation (5,266 from train, 752 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:30:06+00:00", "level": "INFO", "msg": "Random Forest: fit in 1.0s, peak RSS 1915 MB"}
+{"ts": "2026-12-16T13:30:08+00:00", "level": "INFO", "msg": "unseen detection rate (Reconnaissance): 98.94% on 7,522 rows; benign FPR 8.990%"}
+{"ts": "2026-12-16T13:30:08+00:00", "level": "INFO", "msg": "experiment completed in 3.5s"}

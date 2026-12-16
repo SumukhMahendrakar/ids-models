@@ -59,7 +59,19 @@ def check_cancel(ctx: RunContext) -> None:
         raise Cancelled()
 
 
+def portable_path(p: str | None, settings: Settings) -> str | None:
+    """A path inside the project folder, stored relative to it (forward slashes) so saved files carry no machine paths."""
+    if not p:
+        return p
+    from pathlib import Path
+    try:
+        return Path(p).resolve().relative_to(Path(settings.data_dir).resolve()).as_posix()
+    except ValueError:
+        return Path(p).name
+
+
 def fit_evaluate(ctx: RunContext, run: Run, prep, seed: int, settings: Settings, key: str, art_pre: str, resume: bool = False) -> dict:
+    art_pre = portable_path(art_pre, settings)
     if isinstance(run, DeepRunConfig):
         from app.training.deep_trainer import train_and_evaluate_deep   # lazy: torch is only needed for deep models
         return train_and_evaluate_deep(run, prep, seed, ctx.exp_id, settings, key, art_pre,

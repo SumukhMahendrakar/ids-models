@@ -1,0 +1,8 @@
+{"ts": "2026-12-16T13:59:46+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:59:46+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000, withheld=['BruteForce']"}
+{"ts": "2026-12-16T13:59:46+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 572,440, val 81,777, test 166,983"}
+{"ts": "2026-12-16T13:59:46+00:00", "level": "INFO", "msg": "withheld ['BruteForce']: 3,429 rows kept out of training/validation (2,400 from train, 343 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:59:47+00:00", "level": "INFO", "msg": "Isolation Forest: fit on 489,506 BENIGN rows in 0.7s (attack rows ignored)"}
+{"ts": "2026-12-16T13:59:48+00:00", "level": "INFO", "msg": "threshold = 99.0th percentile of benign validation score = 0.63710"}
+{"ts": "2026-12-16T13:59:52+00:00", "level": "INFO", "msg": "unseen detection rate (BruteForce): 0.00% on 3,429 rows; benign FPR 1.035%"}
+{"ts": "2026-12-16T13:59:52+00:00", "level": "INFO", "msg": "experiment completed in 6.0s"}

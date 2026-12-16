@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:39:03+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:39:03+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T13:39:03+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 574,840, val 82,120, test 164,240"}
+{"ts": "2026-12-16T13:39:19+00:00", "level": "INFO", "msg": "Logistic Regression: best params {'C': 56.69849511478853, 'max_iter': 300} (cv f1=0.8076)"}
+{"ts": "2026-12-16T13:39:29+00:00", "level": "INFO", "msg": "Logistic Regression: fit in 10.5s, peak RSS 2390 MB"}
+{"ts": "2026-12-16T13:39:29+00:00", "level": "INFO", "msg": "test: F1=0.8033 FPR=7.3138% TPR=0.9530"}
+{"ts": "2026-12-16T13:39:29+00:00", "level": "INFO", "msg": "experiment completed in 26.6s"}
