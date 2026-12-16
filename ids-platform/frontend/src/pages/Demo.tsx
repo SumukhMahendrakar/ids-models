@@ -120,11 +120,12 @@ export default function Demo() {
   );
 }
 
-/** A probability as a percentage; values that would round to 0.0% or 100.0% keep enough digits to stay honest. */
+/** A probability as a percentage, short enough to read: 0.1% to 99.9% with one decimal, the extremes compressed. */
 function prob(x: number): string {
   const p = x * 100;
-  if (p === 0 || p === 100 || (p >= 0.05 && p < 99.95)) return `${p.toFixed(1)}%`;
-  return `${p < 1 ? p.toPrecision(2) : (100 - Number((100 - p).toPrecision(2))).toString()}%`;
+  if (p === 0 || p === 100 || (p >= 0.05 && p <= 99.95)) return `${p.toFixed(1)}%`;
+  if (p > 99.95) return ">99.9%";
+  return p < 0.0001 ? "<0.0001%" : `${Number(p.toPrecision(1))}%`;
 }
 
 function Output({ res, mode, busy }: { res: DemoResult; mode: Mode; busy: boolean }) {
