@@ -1,0 +1,117 @@
+# Default hyperparameters and random-search ranges for Stage 3A-2 traditional ML detectors.
+# Search budget: 30 random-search trials, 3-fold stratified CV on training subsample (default 10%),
+# scored by PR-AUC (average_precision) with F1 recorded.
+
+schema_version: "1.0"
+search_budget:
+  n_trials: 30
+  cv_folds: 3
+  scoring: "average_precision"
+  subsample_fraction: 0.10
+  seed: 42
+
+models:
+  logistic_regression:
+    default:
+      C: 1.0
+      penalty: "l2"
+      class_weight: "balanced"
+      max_iter: 200
+      tol: 0.005
+      random_state: 42
+    search_space:
+      C:
+        type: "log_uniform"
+        low: 0.001
+        high: 10.0
+      penalty:
+        type: "choice"
+        values: ["l2", "l1"]
+      class_weight:
+        type: "choice"
+        values: [null, "balanced"]
+
+  random_forest:
+    default:
+      n_estimators: 150
+      max_depth: 20
+      max_features: "sqrt"
+      min_samples_leaf: 2
+      class_weight: "balanced_subsample"
+      n_jobs: -1
+      random_state: 42
+    search_space:
+      n_estimators:
+        type: "choice"
+        values: [100, 150, 200, 300]
+      max_depth:
+        type: "choice"
+        values: [10, 15, 20, 30, null]
+      max_features:
+        type: "choice"
+        values: ["sqrt", "log2", 0.3, 0.5]
+      min_samples_leaf:
+        type: "choice"
+        values: [1, 2, 5, 10]
+      class_weight:
+        type: "choice"
+        values: [null, "balanced", "balanced_subsample"]
+
+  xgboost:
+    default:
+      n_estimators: 500
+      max_depth: 6
+      learning_rate: 0.1
+      subsample: 0.8
+      colsample_bytree: 0.8
+      early_stopping_rounds: 20
+      eval_metric: "aucpr"
+      tree_method: "hist"
+      n_jobs: -1
+      random_state: 42
+    search_space:
+      max_depth:
+        type: "int_range"
+        low: 3
+        high: 10
+      learning_rate:
+        type: "log_uniform"
+        low: 0.01
+        high: 0.3
+      subsample:
+        type: "uniform"
+        low: 0.6
+        high: 1.0
+      colsample_bytree:
+        type: "uniform"
+        low: 0.5
+        high: 1.0
+
+  lightgbm:
+    default:
+      n_estimators: 500
+      num_leaves: 63
+      learning_rate: 0.1
+      min_child_samples: 20
+      feature_fraction: 0.8
+      early_stopping_rounds: 20
+      class_weight: "balanced"
+      n_jobs: -1
+      random_state: 42
+    search_space:
+      num_leaves:
+        type: "int_range"
+        low: 15
+        high: 127
+      learning_rate:
+        type: "log_uniform"
+        low: 0.01
+        high: 0.3
+      min_child_samples:
+        type: "int_range"
+        low: 10
+        high: 100
+      feature_fraction:
+        type: "uniform"
+        low: 0.5
+        high: 1.0
