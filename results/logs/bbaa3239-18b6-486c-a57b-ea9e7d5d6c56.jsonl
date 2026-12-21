@@ -1,0 +1,6 @@
+{"ts": "2026-12-16T14:09:29+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T14:09:29+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T14:09:29+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 502,511, val 71,788, test 143,575"}
+{"ts": "2026-12-16T14:09:32+00:00", "level": "INFO", "msg": "LightGBM: fit in 2.1s, peak RSS 2000 MB"}
+{"ts": "2026-12-16T14:09:33+00:00", "level": "INFO", "msg": "in-dataset F1 0.9686 -> on UNSW-NB15 training set F1 0.0012 (TPR 0.0006, FPR 0.0000)"}
+{"ts": "2026-12-16T14:09:33+00:00", "level": "INFO", "msg": "experiment completed in 3.4s"}

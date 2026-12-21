@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:13:52+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:13:52+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all"}
+{"ts": "2026-12-16T13:13:52+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 75,418, val 10,774, test 21,548"}
+{"ts": "2026-12-16T13:13:59+00:00", "level": "INFO", "msg": "Logistic Regression: best params {'C': 21.42302175774105, 'max_iter': 300} (cv f1=0.9133)"}
+{"ts": "2026-12-16T13:14:00+00:00", "level": "INFO", "msg": "Logistic Regression: fit in 0.9s, peak RSS 1226 MB"}
+{"ts": "2026-12-16T13:14:00+00:00", "level": "INFO", "msg": "test: F1=0.9160 FPR=16.7566% TPR=0.9765"}
+{"ts": "2026-12-16T13:14:00+00:00", "level": "INFO", "msg": "experiment completed in 8.0s"}

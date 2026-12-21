@@ -1,0 +1,53 @@
+{
+  "kind": "loaco",
+  "dataset": "cic",
+  "name": "CIC-IDS2017 leave-one-attack-out (1M rows)",
+  "models": [
+    "random_forest",
+    "xgboost",
+    "lightgbm",
+    "logistic_regression",
+    "mlp",
+    "autoencoder",
+    "isolation_forest",
+    "one_class_svm"
+  ],
+  "folds": [
+    [
+      "DoS"
+    ],
+    [
+      "PortScan"
+    ],
+    [
+      "DDoS"
+    ],
+    [
+      "BruteForce"
+    ],
+    [
+      "WebAttack"
+    ],
+    [
+      "Botnet"
+    ],
+    [
+      "Infiltration"
+    ]
+  ],
+  "preprocessing": {
+    "task": "binary",
+    "seed": 42,
+    "max_rows": 1000000,
+    "scaler": "standard",
+    "imbalance": "class_weight",
+    "selection": "none"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "fixed_fpr_targets": [
+    0.001,
+    0.01
+  ]
+}

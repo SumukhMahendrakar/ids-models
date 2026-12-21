@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T14:08:53+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T14:08:53+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T14:08:53+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 63,027, val 9,004, test 18,008"}
+{"ts": "2026-12-16T14:08:54+00:00", "level": "INFO", "msg": "Isolation Forest: fit on 33,266 BENIGN rows in 0.3s (attack rows ignored)"}
+{"ts": "2026-12-16T14:08:54+00:00", "level": "INFO", "msg": "threshold = 99.0th percentile of benign validation score = 0.66505"}
+{"ts": "2026-12-16T14:09:04+00:00", "level": "INFO", "msg": "in-dataset F1 0.0732 -> on CIC-IDS2017 (all days) F1 0.1175 (TPR 0.0708, FPR 0.0269)"}
+{"ts": "2026-12-16T14:09:04+00:00", "level": "INFO", "msg": "experiment completed in 10.2s"}

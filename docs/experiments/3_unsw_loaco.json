@@ -1,0 +1,29 @@
+{
+  "kind": "loaco",
+  "dataset": "unsw",
+  "name": "UNSW-NB15 leave-one-attack-out",
+  "models": [
+    "random_forest",
+    "xgboost",
+    "lightgbm",
+    "logistic_regression",
+    "mlp",
+    "autoencoder",
+    "isolation_forest",
+    "one_class_svm"
+  ],
+  "preprocessing": {
+    "task": "binary",
+    "seed": 42,
+    "scaler": "standard",
+    "imbalance": "class_weight",
+    "selection": "none"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "fixed_fpr_targets": [
+    0.001,
+    0.01
+  ]
+}

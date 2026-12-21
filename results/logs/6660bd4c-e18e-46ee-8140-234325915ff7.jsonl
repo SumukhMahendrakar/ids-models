@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:57:38+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:57:38+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000, withheld=['BruteForce']"}
+{"ts": "2026-12-16T13:57:38+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 572,440, val 81,777, test 166,983"}
+{"ts": "2026-12-16T13:57:38+00:00", "level": "INFO", "msg": "withheld ['BruteForce']: 3,429 rows kept out of training/validation (2,400 from train, 343 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:57:44+00:00", "level": "INFO", "msg": "LightGBM: fit in 6.7s, peak RSS 2184 MB"}
+{"ts": "2026-12-16T13:57:45+00:00", "level": "INFO", "msg": "unseen detection rate (BruteForce): 0.26% on 3,429 rows; benign FPR 0.096%"}
+{"ts": "2026-12-16T13:57:45+00:00", "level": "INFO", "msg": "experiment completed in 7.9s"}

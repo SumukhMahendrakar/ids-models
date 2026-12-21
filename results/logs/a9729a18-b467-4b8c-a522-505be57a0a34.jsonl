@@ -1,0 +1,8 @@
+{"ts": "2026-12-16T14:09:04+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T14:09:04+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T14:09:04+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 63,027, val 9,004, test 18,008"}
+{"ts": "2026-12-16T14:09:04+00:00", "level": "INFO", "msg": "One-Class SVM (RBF): fitting on a random sample of 20,000 benign training rows (cap)"}
+{"ts": "2026-12-16T14:09:04+00:00", "level": "INFO", "msg": "One-Class SVM (RBF): fit on 20,000 BENIGN rows in 0.2s (attack rows ignored)"}
+{"ts": "2026-12-16T14:09:04+00:00", "level": "INFO", "msg": "threshold = 99.0th percentile of benign validation score = -0.00004"}
+{"ts": "2026-12-16T14:09:07+00:00", "level": "INFO", "msg": "in-dataset F1 0.1695 -> on CIC-IDS2017 (all days) F1 0.4259 (TPR 0.8189, FPR 0.4236)"}
+{"ts": "2026-12-16T14:09:07+00:00", "level": "INFO", "msg": "experiment completed in 3.2s"}

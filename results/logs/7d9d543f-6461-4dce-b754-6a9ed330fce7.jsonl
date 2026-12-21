@@ -1,0 +1,9 @@
+{"ts": "2026-12-16T13:59:52+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:59:52+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000, withheld=['BruteForce']"}
+{"ts": "2026-12-16T13:59:52+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 572,440, val 81,777, test 166,983"}
+{"ts": "2026-12-16T13:59:52+00:00", "level": "INFO", "msg": "withheld ['BruteForce']: 3,429 rows kept out of training/validation (2,400 from train, 343 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:59:52+00:00", "level": "INFO", "msg": "One-Class SVM (RBF): fitting on a random sample of 20,000 benign training rows (cap)"}
+{"ts": "2026-12-16T13:59:53+00:00", "level": "INFO", "msg": "One-Class SVM (RBF): fit on 20,000 BENIGN rows in 0.3s (attack rows ignored)"}
+{"ts": "2026-12-16T13:59:54+00:00", "level": "INFO", "msg": "threshold = 99.0th percentile of benign validation score = 0.07425"}
+{"ts": "2026-12-16T13:59:59+00:00", "level": "INFO", "msg": "unseen detection rate (BruteForce): 0.09% on 3,429 rows; benign FPR 0.948%"}
+{"ts": "2026-12-16T13:59:59+00:00", "level": "INFO", "msg": "experiment completed in 6.5s"}

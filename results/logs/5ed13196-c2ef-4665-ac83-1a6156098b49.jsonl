@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T15:36:33+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T15:36:33+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all"}
+{"ts": "2026-12-16T15:36:33+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 75,418, val 10,774, test 21,548"}
+{"ts": "2026-12-16T15:37:08+00:00", "level": "INFO", "msg": "LightGBM: best params {'colsample_bytree': 0.7743979608568015, 'learning_rate': 0.031845457067025344, 'min_child_samples': 32, 'n_estimators': 399, 'num_leaves': 97} (cv f1=0.9381)"}
+{"ts": "2026-12-16T15:37:10+00:00", "level": "INFO", "msg": "LightGBM: fit in 2.4s, peak RSS 1958 MB"}
+{"ts": "2026-12-16T15:37:11+00:00", "level": "INFO", "msg": "test: F1=0.9380 FPR=7.8917% TPR=0.9481"}
+{"ts": "2026-12-16T15:37:11+00:00", "level": "INFO", "msg": "experiment completed in 38.4s"}

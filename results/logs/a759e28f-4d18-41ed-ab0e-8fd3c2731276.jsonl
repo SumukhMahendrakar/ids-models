@@ -1,0 +1,8 @@
+{"ts": "2026-12-16T13:28:14+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:28:14+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all, withheld=['Generic']"}
+{"ts": "2026-12-16T13:28:14+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 72,491, val 10,356, test 24,893"}
+{"ts": "2026-12-16T13:28:14+00:00", "level": "INFO", "msg": "withheld ['Generic']: 4,181 rows kept out of training/validation (2,927 from train, 418 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:28:14+00:00", "level": "INFO", "msg": "Isolation Forest: fit on 36,323 BENIGN rows in 0.4s (attack rows ignored)"}
+{"ts": "2026-12-16T13:28:14+00:00", "level": "INFO", "msg": "threshold = 99.0th percentile of benign validation score = 0.57158"}
+{"ts": "2026-12-16T13:28:16+00:00", "level": "INFO", "msg": "unseen detection rate (Generic): 57.55% on 4,181 rows; benign FPR 1.089%"}
+{"ts": "2026-12-16T13:28:16+00:00", "level": "INFO", "msg": "experiment completed in 2.2s"}

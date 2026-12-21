@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:53:10+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:53:10+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000, withheld=['PortScan']"}
+{"ts": "2026-12-16T13:53:10+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 574,214, val 82,031, test 164,955"}
+{"ts": "2026-12-16T13:53:10+00:00", "level": "INFO", "msg": "withheld ['PortScan']: 894 rows kept out of training/validation (626 from train, 89 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:53:17+00:00", "level": "INFO", "msg": "LightGBM: fit in 7.2s, peak RSS 2170 MB"}
+{"ts": "2026-12-16T13:53:18+00:00", "level": "INFO", "msg": "unseen detection rate (PortScan): 11.86% on 894 rows; benign FPR 0.081%"}
+{"ts": "2026-12-16T13:53:18+00:00", "level": "INFO", "msg": "experiment completed in 8.5s"}

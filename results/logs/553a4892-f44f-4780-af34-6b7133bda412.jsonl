@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T13:31:23+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:31:23+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all, withheld=['Backdoor']"}
+{"ts": "2026-12-16T13:31:24+00:00", "level": "INFO", "msg": "prepared data built and cached: train 74,344, val 10,620, test 22,776"}
+{"ts": "2026-12-16T13:31:24+00:00", "level": "INFO", "msg": "withheld ['Backdoor']: 1,535 rows kept out of training/validation (1,074 from train, 154 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:31:25+00:00", "level": "INFO", "msg": "Random Forest: fit in 1.1s, peak RSS 1946 MB"}
+{"ts": "2026-12-16T13:31:26+00:00", "level": "INFO", "msg": "unseen detection rate (Backdoor): 100.00% on 1,535 rows; benign FPR 8.470%"}
+{"ts": "2026-12-16T13:31:26+00:00", "level": "INFO", "msg": "experiment completed in 3.5s"}

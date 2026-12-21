@@ -1,0 +1,6 @@
+{"ts": "2026-12-16T14:08:24+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T14:08:24+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T14:08:24+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 63,027, val 9,004, test 18,008"}
+{"ts": "2026-12-16T14:08:25+00:00", "level": "INFO", "msg": "XGBoost: fit in 0.7s, peak RSS 3563 MB"}
+{"ts": "2026-12-16T14:08:27+00:00", "level": "INFO", "msg": "in-dataset F1 0.9148 -> on CIC-IDS2017 (all days) F1 0.2870 (TPR 0.7337, FPR 0.6732)"}
+{"ts": "2026-12-16T14:08:27+00:00", "level": "INFO", "msg": "experiment completed in 2.1s"}

@@ -1,0 +1,8 @@
+{"ts": "2026-12-16T13:37:43+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:37:43+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T13:37:44+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 574,840, val 82,120, test 164,240"}
+{"ts": "2026-12-16T13:37:44+00:00", "level": "INFO", "msg": "K-Nearest Neighbours: training on a class-aware subsample of 200,000 / 574,840 rows (cap 200,000)"}
+{"ts": "2026-12-16T13:37:56+00:00", "level": "INFO", "msg": "K-Nearest Neighbours: best params {'n_neighbors': 4, 'p': 2, 'weights': 'distance'} (cv f1=0.9775)"}
+{"ts": "2026-12-16T13:37:56+00:00", "level": "INFO", "msg": "K-Nearest Neighbours: fit in 0.0s, peak RSS 2277 MB"}
+{"ts": "2026-12-16T13:38:20+00:00", "level": "INFO", "msg": "test: F1=0.9887 FPR=0.1632% TPR=0.9867"}
+{"ts": "2026-12-16T13:38:20+00:00", "level": "INFO", "msg": "experiment completed in 36.9s"}

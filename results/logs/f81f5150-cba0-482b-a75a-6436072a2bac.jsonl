@@ -1,0 +1,8 @@
+{"ts": "2026-12-16T13:36:18+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:36:18+00:00", "level": "INFO", "msg": "dataset 'CIC-IDS2017 (all days)' v1: 2,830,743 rows, family cic_ids2017; task=binary, max_rows=1000000"}
+{"ts": "2026-12-16T13:36:18+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 574,840, val 82,120, test 164,240"}
+{"ts": "2026-12-16T13:36:18+00:00", "level": "INFO", "msg": "Support Vector Machine (RBF): training on a class-aware subsample of 50,000 / 574,840 rows (cap 50,000)"}
+{"ts": "2026-12-16T13:36:31+00:00", "level": "INFO", "msg": "Support Vector Machine (RBF): best params {'C': 6.358358856676251, 'gamma': 0.13311216080736885, 'kernel': 'rbf'} (cv f1=0.8595)"}
+{"ts": "2026-12-16T13:36:50+00:00", "level": "INFO", "msg": "Support Vector Machine (RBF): fit in 19.2s, peak RSS 3168 MB"}
+{"ts": "2026-12-16T13:37:43+00:00", "level": "INFO", "msg": "test: F1=0.9094 FPR=3.2024% TPR=0.9869"}
+{"ts": "2026-12-16T13:37:43+00:00", "level": "INFO", "msg": "experiment completed in 85.3s"}

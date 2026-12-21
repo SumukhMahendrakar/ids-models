@@ -1,0 +1,9 @@
+{"ts": "2026-12-16T13:30:03+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T13:30:03+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all, withheld=['DoS']"}
+{"ts": "2026-12-16T13:30:03+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 72,754, val 10,393, test 24,593"}
+{"ts": "2026-12-16T13:30:03+00:00", "level": "INFO", "msg": "withheld ['DoS']: 3,806 rows kept out of training/validation (2,664 from train, 381 from validation), all evaluated in test"}
+{"ts": "2026-12-16T13:30:03+00:00", "level": "INFO", "msg": "One-Class SVM (RBF): fitting on a random sample of 20,000 benign training rows (cap)"}
+{"ts": "2026-12-16T13:30:03+00:00", "level": "INFO", "msg": "One-Class SVM (RBF): fit on 20,000 BENIGN rows in 0.3s (attack rows ignored)"}
+{"ts": "2026-12-16T13:30:03+00:00", "level": "INFO", "msg": "threshold = 99.0th percentile of benign validation score = 0.00465"}
+{"ts": "2026-12-16T13:30:04+00:00", "level": "INFO", "msg": "unseen detection rate (DoS): 9.09% on 3,806 rows; benign FPR 1.050%"}
+{"ts": "2026-12-16T13:30:04+00:00", "level": "INFO", "msg": "experiment completed in 1.2s"}

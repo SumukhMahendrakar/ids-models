@@ -1,0 +1,7 @@
+{"ts": "2026-12-16T15:41:30+00:00", "level": "INFO", "msg": "experiment started"}
+{"ts": "2026-12-16T15:41:30+00:00", "level": "INFO", "msg": "dataset 'UNSW-NB15 training set' v1: 175,341 rows, family unsw_nb15; task=binary, max_rows=all"}
+{"ts": "2026-12-16T15:41:30+00:00", "level": "INFO", "msg": "prepared data loaded from cache: train 75,418, val 10,774, test 21,548"}
+{"ts": "2026-12-16T15:41:58+00:00", "level": "INFO", "msg": "XGBoost: best params {'colsample_bytree': 0.7037009787629862, 'learning_rate': 0.07802296527690196, 'max_depth': 9, 'n_estimators': 206, 'subsample': 0.8772551673251985} (cv f1=0.9367)"}
+{"ts": "2026-12-16T15:41:59+00:00", "level": "INFO", "msg": "XGBoost: fit in 1.8s, peak RSS 1740 MB"}
+{"ts": "2026-12-16T15:42:00+00:00", "level": "INFO", "msg": "test: F1=0.9393 FPR=7.8724% TPR=0.9503"}
+{"ts": "2026-12-16T15:42:00+00:00", "level": "INFO", "msg": "experiment completed in 29.8s"}
